@@ -1,0 +1,45 @@
+<vertical preferred-width='122' anchor-min-y='1' child-control-height='false'>
+	<horizontal bg='panel-top-gradient' child-align='MiddleCenter' preferred-height='8'>
+		<text text='Releases' align='Center' font-size='5' bold='true'/>
+	</horizontal>
+	<horizontal preferred-height='9' pad-left='4' pad-right='4' pad-top='1' spacing='4'>
+		<text id='installedText' text='' align='MidlineLeft' font-size='4' word-wrapping='false' overflow-mode='Ellipsis' rich-text='false'/>
+		<text id='autoLater' text='Automatic updates: later' align='MidlineRight' font-size='4' color='#8A8A8A' word-wrapping='false' rich-text='false'/>
+		<vertical id='autoRow' preferred-width='58'>
+			<toggle-setting id='autoToggle' text='Update automatically' value='autoUpdate' apply-on-change='true' bind-value='true' hover-hint='New versions install at the next start.'/>
+		</vertical>
+	</horizontal>
+	<horizontal preferred-height='64' pad-left='2' pad-right='2'>
+		<vertical id='messageState' preferred-width='118' bg='round-rect-panel' child-align='MiddleCenter' child-expand-height='false' spacing='3' pad='8'>
+			<horizontal id='loadingRow' preferred-height='10' child-align='MiddleCenter'>
+				<loading preserve-aspect='true'/>
+			</horizontal>
+			<text id='messageTitle' text='' align='Center' font-size='5.5' italics='true' word-wrapping='true' rich-text='false'/>
+			<text id='messageText' text='' align='Center' font-size='3.8' color='#AAAAAA' word-wrapping='true' rich-text='false'/>
+			<horizontal id='retryRow' preferred-height='9' child-align='MiddleCenter' child-expand-width='false'>
+				<button id='retryButton' on-click='OnRetry' text='Retry' preferred-width='34' font-size='4'/>
+			</horizontal>
+		</vertical>
+		<horizontal id='listState' spacing='3'>
+			<vertical preferred-width='55'>
+				<list id='releaseList' select-cell='OnSelect' show-scrollbar='true' stick-scrolling='true' list-width='55'/>
+			</vertical>
+			<vertical preferred-width='60' bg='round-rect-panel' pad='2' spacing='1' child-expand-height='false'>
+				<horizontal preferred-height='8' pad-left='1' pad-right='1'>
+					<text id='headText' text='' align='MidlineLeft' font-size='5' word-wrapping='false' overflow-mode='Ellipsis' rich-text='false'/>
+					<text id='headTag' text='' align='MidlineRight' font-size='3.4' color='#AAAAAA' word-wrapping='false' overflow-mode='Ellipsis' rich-text='false'/>
+				</horizontal>
+				<vertical preferred-width='56' preferred-height='35'>
+					<text-page id='notesPage' text='' word-wrapping='true'/>
+				</vertical>
+				<horizontal preferred-height='5'>
+					<text id='captionText' text='' align='Center' font-size='3.3' color='#FFD479' word-wrapping='false' overflow-mode='Ellipsis' rich-text='false'/>
+				</horizontal>
+				<horizontal preferred-height='9' spacing='2' child-align='MiddleCenter' child-expand-width='false'>
+					<button id='backButton' on-click='OnBack' text='Back' preferred-width='16' font-size='3.8'/>
+					<primary-button id='installButton' on-click='OnInstall' text='Install' preferred-width='38' font-size='3.5'/>
+				</horizontal>
+			</vertical>
+		</horizontal>
+	</horizontal>
+</vertical>

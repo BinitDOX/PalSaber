@@ -1,0 +1,39 @@
+#pragma once
+
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <memory>
+#include <optional>
+#include <random>
+#include <sstream>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+#include "beatsaber-hook/shared/utils/typedefs.h"
+#include "beatsaber-hook/shared/utils/typedefs-wrappers.hpp"
+#include "beatsaber-hook/shared/utils/il2cpp-utils.hpp"
+#include "paper2_scotland2/shared/logger.hpp"
+
+#include "UnityEngine/Camera.hpp"
+#include "UnityEngine/Collider.hpp"
+#include "UnityEngine/Color.hpp"
+#include "UnityEngine/GameObject.hpp"
+#include "UnityEngine/Material.hpp"
+#include "UnityEngine/MeshFilter.hpp"
+#include "UnityEngine/MeshRenderer.hpp"
+#include "UnityEngine/Object.hpp"
+#include "UnityEngine/PrimitiveType.hpp"
+#include "UnityEngine/Quaternion.hpp"
+#include "UnityEngine/Renderer.hpp"
+#include "UnityEngine/Time.hpp"
+#include "UnityEngine/Transform.hpp"
+#include "UnityEngine/Vector3.hpp"
+#include "GlobalNamespace/OVRInput.hpp"

@@ -1,0 +1,10 @@
+<vertical id='bgContainer' bg='round-rect-panel' pad='1' pad-left='2' pad-right='2' horizontal-fit='Unconstrained'>
+	<horizontal>
+		<text id='versionText' align='MidlineLeft' font-size='4.2' word-wrapping='false' rich-text='false'/>
+		<text id='tagText' align='MidlineRight' font-size='3.3' word-wrapping='false' rich-text='false'/>
+	</horizontal>
+	<horizontal>
+		<text id='dateText' align='MidlineLeft' font-size='3' color='#AAAAAA' word-wrapping='false' rich-text='false'/>
+		<text id='needsText' align='MidlineRight' font-size='3' color='#AAAAAA' word-wrapping='false' rich-text='false'/>
+	</horizontal>
+</vertical>

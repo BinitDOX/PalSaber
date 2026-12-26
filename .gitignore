@@ -1,0 +1,12 @@
+build/
+extern/
+.cache/
+.vscode/
+.idea/
+*.qmod
+*.zip
+*.log
+mod.json
+qpm_defines.cmake
+extern.cmake
+ndkpath.txt
