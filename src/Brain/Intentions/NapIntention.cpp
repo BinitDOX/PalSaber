@@ -62,7 +62,7 @@ class NapOnSofa : public Intention {
         a.CloseEyes(0.5f);
         if (phase == Phase::LyingDown && !a.Moving()) {
           Enter(Phase::Asleep, "asleep");
-          a.Say("zzz...");
+          a.Line("nap.zzz");
           sleep = debug ? 90 : Rng::Range(90, 240) * (1 + a.Now().nightFactor);
         }
         auto why = Disturbed(a, dt);
@@ -71,7 +71,7 @@ class NapOnSofa : public Intention {
         byYou = t <= sleep || phase == Phase::LyingDown;
         Enter(Phase::Stirring, "waking up");
         a.Face(Expression::Sleepy, 0.8f, 0);
-        a.Say(byYou ? "mm...?" : "nnh...");
+        a.Line(byYou ? "nap.woken" : "nap.wakes");
         break;
       }
 
@@ -100,7 +100,7 @@ class NapOnSofa : public Intention {
         a.Face(byYou ? Expression::Joy : Expression::Relaxed, 0.45f, 3);
         a.FacePart(FaceChannel::Eyes, Expression::HalfLidded, 0.5f, 3);
         a.LookAtPlayer(3);
-        a.Say(byYou ? (Rng::Chance(0.5f) ? "mm... hi" : "I wasn't sleeping~") : "good nap...");
+        a.Line(byYou ? "nap.up.woken" : "nap.up");
         Enter(Phase::Awake, "still sleepy");
         break;
 

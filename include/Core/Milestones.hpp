@@ -88,6 +88,7 @@ struct Milestone {
   int n = 0;
   std::string key;
   std::string line;
+  std::vector<std::pair<std::string, std::string>> vars;
   std::string card;
   bool big = false;
 };
@@ -101,14 +102,10 @@ inline Milestone Make(Kind k, int n, int actual, bool justNow = false, bool diar
   Milestone m;
   m.kind = k, m.n = n;
   if (diary && k != Kind::Days) {
-    constexpr char const* kSince = " since i started counting";
     bool songs = k == Kind::Songs;
     m.key = std::string("diary-") + (songs ? "songs:" : "fc:") + std::to_string(n);
-    if (!songs && n == 1)
-      m.line = std::string("ooh! we got our first full combo together") + kSince + "~";
-    else
-      m.line = std::string(songs ? "ooh! we've played " : "ooh! we've got ") + (actual > n ? "over " : "") + std::to_string(n) + (songs ? " songs" : " full combos") +
-               " together" + kSince + "~";
+    m.line = !songs && n == 1 ? "milestone.diary.fcs.first" : std::string("milestone.diary.") + (songs ? "songs" : "fcs") + (actual > n ? ".over" : "");
+    m.vars = {{"n", std::to_string(n)}};
     m.card = songs ? std::to_string(n) + " songs \xE2\x99\xAA" : n == 1 ? std::string("first full combo \xE2\x98\x85") : std::to_string(n) + " full combos \xE2\x98\x85";
     m.big = songs && n >= 100;
     return m;
@@ -116,22 +113,22 @@ inline Milestone Make(Kind k, int n, int actual, bool justNow = false, bool diar
   if (k == Kind::Days) {
     m.key = "days:" + std::to_string(n);
     bool over = actual > n + 2;
-    std::string span = n == 7 ? "a week" : n == 30 ? "a month" : n == 100 ? "100 days" : n == 365 ? "a year" : std::to_string(n / 365) + " years";
-    m.line = n == 100 && !over ? "ooh! 100 days together~ hehe" : "ooh! it's been " + std::string(over ? "over " : "") + span + " since we met~";
+    m.line = n == 100 && !over ? "milestone.days.100" : over ? "milestone.days.over" : "milestone.days";
+    m.vars = {{"@time", n == 7 ? "time.week" : n == 30 ? "time.month" : n == 100 ? "time.100days" : n == 365 ? "time.year" : "time.years"}, {"n", std::to_string(n / 365)}};
     m.card = (n == 7 ? std::string("1 week") : n == 30 ? std::string("1 month") : n == 100 ? std::string("100 days") : n == 365 ? std::string("1 year") : std::to_string(n / 365) + " years") +
              " \xE2\x99\xA1";
     m.big = n >= 30;
   } else if (k == Kind::Songs) {
     m.key = "songs:" + std::to_string(n);
-    m.line = justNow && actual == n ? "ooh! that was our " + Ordinal(n) + " song together!"
-                                    : "ooh! we've played " + std::string(actual > n ? "over " : "") + std::to_string(n) + " songs together~";
+    m.line = justNow && actual == n ? "milestone.song" : actual > n ? "milestone.songs.over" : "milestone.songs";
+    m.vars = {{"n", std::to_string(n)}, {"nth", Ordinal(n)}};
     m.card = std::to_string(n) + " songs \xE2\x99\xAA";
     m.big = n >= 100;
   } else {
     m.key = "fc:" + std::to_string(n);
-    if (justNow && actual == n) m.line = n == 1 ? "ooh! our first full combo together!" : "ooh! that's our " + Ordinal(n) + " full combo together!";
-    else if (n == 1) m.line = "ooh! we got our first full combo together~";
-    else m.line = "ooh! we've got " + std::string(actual > n ? "over " : "") + std::to_string(n) + " full combos together~";
+    if (justNow && actual == n) m.line = n == 1 ? "milestone.fc.first" : "milestone.fc";
+    else m.line = n == 1 ? "milestone.fcs.first" : actual > n ? "milestone.fcs.over" : "milestone.fcs";
+    m.vars = {{"n", std::to_string(n)}, {"nth", Ordinal(n)}};
     m.card = n == 1 ? std::string("first full combo \xE2\x98\x85") : std::to_string(n) + " full combos \xE2\x98\x85";
     m.big = false;
   }

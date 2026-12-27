@@ -29,6 +29,7 @@
 #include "Utils/Rng.hpp"
 #include "beatsaber-hook/shared/utils/typedefs-wrappers.hpp"
 #include "logging.hpp"
+#include "Core/Lines.hpp"
 
 namespace PalSaber::Voice {
 using namespace M;
@@ -42,6 +43,7 @@ constexpr float kMenuVolume = 0.8f;
 
 struct Set {
   std::vector<SafePtrUnity<UnityEngine::AudioClip>> clips;
+  std::vector<int> takes;
   std::vector<std::vector<float>> words;
   std::vector<int> heard;
   float next = -99;
@@ -51,6 +53,7 @@ struct File {
   std::string path;
   Sound sound;
   bool wav;
+  int take = 0;
 };
 Set sets[kSounds];
 std::deque<File> queue;
@@ -70,9 +73,11 @@ bool hidden = true;
 float quietUntil = -99, lineUntil = -99;
 int playingSound = -1, playingTake = -1;
 int busyBy[kSounds][kSounds + 1] = {}, noClips[kSounds] = {};
-int held = -1, heldPlayed = 0, heldDropped = 0;
+int held = -1, heldTake = 0, heldPlayed = 0, heldDropped = 0;
 void (*wordsShown)(char const*) = nullptr;
 bool lineSays = false, heldForLine = false;
+float faceAt = -99, lineAt = -99;
+constexpr float kSameMoment = 0.1f;
 Sound standInFor = Sound::Count;
 struct LineScope {
   bool was;
@@ -121,19 +126,21 @@ float stepMsAll = 0, stepMsMost = 0;
 int steps = 0, levelled = 0;
 constexpr float kFileGap = 0.08f;
 
-void Keep(UnityEngine::AudioClip* clip, Sound sound, std::vector<float> words = {}) {
+void Keep(UnityEngine::AudioClip* clip, File const& f, std::vector<float> words = {}) {
+  Sound sound = f.sound;
   clip->set_hideFlags(UnityEngine::HideFlags::DontUnloadUnusedAsset);
   sets[(int)sound].clips.emplace_back(clip);
+  sets[(int)sound].takes.push_back(f.take);
   sets[(int)sound].words.push_back(std::move(words));
 }
 void StartLevelling(UnityEngine::AudioClip* clip, File const& f) {
   int count = clip->get_samples() * clip->get_channels(), perSecond = clip->get_frequency() * clip->get_channels();
   int channels = clip->get_channels(), frequency = clip->get_frequency();
-  if (count <= 0) return Keep(clip, f.sound);
+  if (count <= 0) return Keep(clip, f);
   ArrayW<float> data(count);
   if (!clip->GetData(data, 0)) {
     WARN("Voice: {} unreadable for levelling: original loudness used", f.path);
-    return Keep(clip, f.sound);
+    return Keep(clip, f);
   }
   auto& l = levelling;
   l.data.assign(data.begin(), data.end());
@@ -168,7 +175,7 @@ bool StepLevelling() {
       UnityEngine::Object::Destroy(copy);
     }
   }
-  Keep(clip, l.file.sound, std::move(l.words));
+  Keep(clip, l.file, std::move(l.words));
   l.data = {}, l.words = {};
   l.clip = nullptr;
   return true;
@@ -288,20 +295,20 @@ char const* Blocked(Sound s) {
   if (Now() < sets[(int)s].next) return "played recently";
   return nullptr;
 }
-bool Allowed(Sound s, bool hold = true) {
+bool Allowed(Sound s, bool hold = true, int take = 0) {
   char const* why = Blocked(s);
   if (why && std::strcmp(why, "a sound just played") == 0 && source->get_isPlaying()) {
     int by = playingSound >= 0 && playingSound < kSounds ? playingSound : kSounds;
     busyBy[(int)s][by]++;
     if (hold && Holdable(s) && !sets[(int)s].clips.empty() && Now() >= sets[(int)s].next) {
       if (held >= 0 && held != (int)s) DropHeld("newer words held");
-      held = (int)s, heldUntil = Now() + kHoldFor, heldForLine = lineSays;
+      held = (int)s, heldTake = take, heldUntil = Now() + kHoldFor, heldForLine = lineSays;
     }
   }
   return !why;
 }
 
-bool PlayNow(Sound s);
+bool PlayNow(Sound s, int take = 0);
 Sound StandIn(Sound s) {
   switch (s) {
     case Sound::OurSong:
@@ -339,7 +346,7 @@ Sound StandIn(Sound s) {
   }
 }
 
-bool PlayNow(Sound s) {
+bool PlayNow(Sound s, int take) {
   auto& set = sets[(int)s];
   if (set.clips.empty()) {
     for (Sound in : {StandIn(s), Sound::Giggle}) {
@@ -362,7 +369,10 @@ bool PlayNow(Sound s) {
     }
     return false;
   }
-  int pick = PickTake((int)set.clips.size(), set.heard, Rng::RangeInt(0, 99999));
+  int pick = take > 0 ? (int)(std::find(set.takes.begin(), set.takes.end(), take) - set.takes.begin()) : (int)set.takes.size();
+  if (pick < (int)set.takes.size()) set.heard.push_back(pick);
+  else if (take > 0 && (!queue.empty() || loading || levelling.on || listing.valid())) return false;
+  else pick = PickTake((int)set.clips.size(), set.heard, Rng::RangeInt(0, 99999));
   auto& clip = set.clips[pick];
   if (!clip || !source) return false;
   bool paused = UnityEngine::AudioListener::get_pause(), map = place != Place::Menu && !paused;
@@ -376,8 +386,8 @@ bool PlayNow(Sound s) {
   source->Play();
   playingSound = (int)s, playingTake = pick;
   if (held == (int)s) held = -1;
-  if (!lineSays && wordsShown && Meaning(s))
-    if (char const* w = Meaning(standInFor != Sound::Count ? standInFor : s)) wordsShown(w);
+  if (std::string w; !lineSays && wordsShown && Lines::OfClip((int)s, set.takes[pick], w))
+    if (standInFor == Sound::Count || Lines::OfClip((int)standInFor, 0, w)) wordsShown(w.c_str());
   return true;
 }
 }
@@ -425,11 +435,12 @@ void Change(std::string const& name) {
         if (l.unknownCount++ < 5) l.unknown.push_back(f);
         continue;
       }
-      if (count[(int)s]++ < (int)kMostVariants) found.push_back({kDir + l.folder + "/" + f, s, wav});
+      if (count[(int)s]++ < (int)kMostVariants) found.push_back({kDir + l.folder + "/" + f, s, wav, TakeOf(f)});
     }
     int seen[kSounds] = {};
     std::vector<std::pair<int, File>> order;
-    for (auto& f : found) order.emplace_back(seen[(int)f.sound]++, f);
+    auto greeting = [](Sound s) { return (s >= Sound::WelcomeBack && s <= Sound::WhereWereYou) || s == Sound::GoodMorning || (s >= Sound::Hello1 && s <= Sound::Hello4); };
+    for (auto& f : found) order.emplace_back(greeting(f.sound) ? -1 : seen[(int)f.sound]++, f);
     std::stable_sort(order.begin(), order.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
     for (auto& [take, f] : order) l.files.push_back(f);
     return l;
@@ -439,10 +450,10 @@ void Change(std::string const& name) {
 
 void SetCharacter(std::string const& name) { Guard("Voice character", [&] { Change(name); }); }
 
-bool Play(Sound s) {
+bool Play(Sound s, int take) {
   bool plays = false;
   if ((int)s < 0 || s >= Sound::Count) return false;
-  Guard("Voice", [&] { plays = Allowed(s) && PlayNow(s); });
+  Guard("Voice", [&] { plays = Allowed(s, true, take) && PlayNow(s, take); });
   return plays;
 }
 
@@ -492,33 +503,51 @@ bool Busy() {
   return busy;
 }
 
-void Cheer(Moment m) {
-  if (m == Moment::None) return;
+bool Cheer(Moment m) {
+  bool said = false;
+  if (m == Moment::None) return said;
   Guard("Voice cheer", [&] {
     float now = Now();
-    bool said = m == Moment::Huge && Allowed(Sound::BigCheer, false) && PlayNow(Sound::BigCheer);
+    said = m == Moment::Huge && Allowed(Sound::BigCheer, false) && PlayNow(Sound::BigCheer);
     bool due = m == Moment::Some ? now >= wordsNext && Rng::Chance(0.8f) : now - wordsAt >= 12;
     if (!said && due && Allowed(Sound::Cheer, false)) said = PlayNow(Sound::Cheer);
     if (said) wordsAt = now, wordsNext = now + Rng::Range(20, 40);
   });
+  return said;
 }
 
 void OnWords(void (*fn)(char const* words)) { wordsShown = fn; }
-bool PlayForLine(Sound s) {
+void OfFace(Sound s) {
+  if (Now() - lineAt < kSameMoment) return;
+  if (Play(s)) faceAt = Now();
+}
+namespace {
+bool InsteadOfFace(int take) {
+  if (take <= 0) return false;
+  lineAt = Now();
+  if (Now() - faceAt >= kSameMoment || playingSound < 0 || !source || !source->get_isPlaying()) return false;
+  source->Stop();
+  sets[playingSound].next = quietUntil = faceAt = -99;
+  return true;
+}
+}
+bool PlayForLine(Sound s, int take) {
   LineScope in(true);
-  return Play(s);
+  Guard("Voice line", [&] { InsteadOfFace(take); });
+  return Play(s, take);
 }
 
-void FromLine(std::string const& line) {
+void ForWords(Sound s, bool small, int take) {
   LineScope in(true);
-  Sound s;
-  if (ForLine(line, s) && Now() >= lineUntil) {
-    if (place != Place::Map && !Rng::Chance(0.67f)) {
+  bool instead = false;
+  Guard("Voice line", [&] { instead = InsteadOfFace(take); });
+  if (instead || Now() >= lineUntil) {
+    if (!instead && place != Place::Map && !Rng::Chance(0.67f)) {
       lineUntil = Now() + 2;
       return;
     }
-    if (s != Sound::Yay || (!IsSmall(line) && Play(s))) {
-      if (s != Sound::Yay) Play(s);
+    if (s != Sound::Yay || (!small && Play(s, take))) {
+      if (s != Sound::Yay) Play(s, take);
       return;
     }
     if (SmallJoy(Rng::RangeInt(0, 99), s)) Play(s);
@@ -541,7 +570,7 @@ void Tick(UnityEngine::Transform* owner, V3 mouth, Place now) {
         bool ok;
         {
           LineScope scope(heldForLine);
-          ok = PlayNow(s);
+          ok = PlayNow(s, heldTake);
         }
         if (ok) heldPlayed++, ((void)0);
         else heldDropped++;

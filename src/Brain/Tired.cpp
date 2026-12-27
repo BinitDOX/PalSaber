@@ -18,7 +18,7 @@ constexpr float kRestedWithin = 600;
 float clock_ = 0;
 float lastNo = -1e6f;
 bool owesYes = false;
-int lastLine = -1, lastYes = -1, lastLook = -1, lastStill = -1, lastGive = -1;
+int lastLook = -1;
 constexpr float kForget = 300;
 struct Streak {
   char const* what = nullptr;
@@ -66,25 +66,21 @@ void LooksTired(Actor& a) {
       a.HeadTilt(12, Rng::Jitter(8), 2.6f);
       break;
   }
-  static char const* const lines[] = {"tired~, give me a minute", "mm... give me a minute~", "I'm so tired... a minute?",
-                                      "maybe in a minute? I'm beat..."};
-  a.Say(lines[Fresh<4>(lastLine)]);
+  a.Line("tired.no");
 }
 
 void GivesIn(Actor& a) {
   a.LookAtPlayer(2.5f);
   a.Face(Expression::Joy, 0.7f, 2.5f);
   a.HeadTilt(-8, Rng::Jitter(6), 1.5f);
-  static char const* const lines[] = {"okay okay~ you win!", "okay okay~ hehe", "fine, fine~ you really mean it!"};
-  a.Say(lines[Fresh<3>(lastGive)]);
+  a.Line("tired.givein");
 }
 
 void Rested(Actor& a) {
   a.LookAtPlayer(2.5f);
   a.Face(Expression::Relaxed, 0.7f, 2.5f);
   a.HeadTilt(-6, Rng::Jitter(5), 1.5f);
-  static char const* const lines[] = {"okay~ I'm a bit better now", "mm, okay! I rested a little", "okay, I'm better~ let's go"};
-  a.Say(lines[Fresh<3>(lastYes)]);
+  a.Line("tired.owed");
 }
 }
 
@@ -102,10 +98,6 @@ int Refused(char const* what) {
   s.n++, s.at = clock_;
   owesYes = true;
   return s.n;
-}
-char const* StillNoLine() {
-  static char const* const lines[] = {"hehe~ still no!", "mou~ I said not now~", "nope~ not yet, silly!", "hmm... still no~"};
-  return lines[Fresh<4>(lastStill)];
 }
 void Agreed(char const* what) { StreakOf(what).n = 0, owesYes = false; }
 bool MustSayYes(char const* what, float energy) { return owesYes || StreakOf(what).n >= MostNoes(energy); }
@@ -138,7 +130,7 @@ void NapEnded(Actor& a, float before) {
   float now = a.Feel().energy;
   if (before < 0.4f && now - before > 0.15f && Rng::Chance(0.7f)) {
     a.Face(Expression::Joy, 0.8f, 2.5f);
-    a.Say(Rng::Chance(0.5f) ? "all better!" : "mmh~ all better!");
+    a.Line("tired.rested");
   }
 }
 

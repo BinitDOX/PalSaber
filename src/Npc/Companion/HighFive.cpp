@@ -27,7 +27,7 @@ void CompanionState::UpdateAskedFive(float dt, V3 playerHead, V3 headPos, bool f
   bothUpFor = HighFive::Up() && !SaberPlayDriver::ArmBusy() && askFive.Raised(0) && askFive.Raised(1) ? bothUpFor + dt : 0;
   if (bothUpFor > 0.12f && !HighFive::BothUp()) {
     HighFive::AddOther();
-    Say("both? high ten!");
+    Line("five.menu.both");
   }
   if (world.context != GameContext::Menu) return;
   for (int i = 0; i < 2; i++) {
@@ -78,8 +78,7 @@ void CompanionState::UpdateQuickFive(float dt, V3 playerHead, V3 headPos, bool p
       memory.affection = mood.affection;
       Face(Expression::Joy, 1, 2);
       face.Micro(MicroKind::BrowFlash, 1);
-      Voice::Play(Voice::Sound::Five);
-      Say(Rng::Chance(0.5f) ? "yay~" : "nice!");
+      Line("five.quick");
     } else if (HighFive::Up() && playing && count == 1 && patWith < 0 && fiveTime < (fiveQuick ? 2.2f : 4.0f)) {
       return;
     } else if (HighFive::Up()) {
@@ -125,7 +124,7 @@ void CompanionState::UpdateQuickFive(float dt, V3 playerHead, V3 headPos, bool p
   HighFive::Raise(!Drv::RightArm(saber), true);
   Face(Expression::Joy, 0.9f, 2.5f);
   if (calm > 1.5f) gaze.LookAtPlayer(std::min(1.5f, calm - 0.7f));
-  Say("up here!");
+  Line("five.menu.up");
   fiveTime = 0;
 }
 
@@ -143,7 +142,7 @@ void CompanionState::OnWave(bool evenMoving) {
   float like = (0.55f + 0.35f * mood.affection + 0.2f * (mood.valence - 0.5f)) * persona.waveBack;
   if (!Rng::Chance(std::min(like, 0.98f))) {
     Face(Expression::HalfLidded, 0.6f, 1.5f);
-    Say("...");
+    Line("five.menu.quiet");
     return;
   }
   bool bashful = Rng::Chance(persona.shyness);
@@ -154,7 +153,7 @@ void CompanionState::OnWave(bool evenMoving) {
        waveLength);
   if (!bashful && Rng::Chance(0.45f + 0.35f * mood.valence)) CloseEyes(waveLength * Rng::Range(0.55f, 0.75f));
   mood.On(Feel::WavedAt, personality);
-  Say(bashful ? "h-hi..." : "hi!");
+  Line(bashful ? "wave.shy" : "wave.hi");
 }
 
 void CompanionState::UpdateBehind(float dt, V3 playerHead, V3 playerFwd, V3 headPos) {

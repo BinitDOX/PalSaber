@@ -75,7 +75,7 @@ class SongEndHandBackIntention : public Intention {
           return Status::Done;
         }
         if (t < wait) return Status::Running;
-        a.Say(Rng::Chance(0.5f) ? "here~ thanks for lending it!" : "your saber~ that was fun!");
+        a.Line("saber.back.end");
         a.LookAtPlayer(2);
         for (int h : {0, 1})
           if (mine[h]) MenuHandles::GiveBack(h);

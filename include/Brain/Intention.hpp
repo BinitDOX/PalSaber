@@ -7,6 +7,7 @@
 #include "Brain/Mood.hpp"
 #include "Brain/YourCall.hpp"
 #include "Core/Context.hpp"
+#include "Core/Lines.hpp"
 #include "Npc/Face.hpp"
 #include "Utils/Math.hpp"
 
@@ -86,8 +87,13 @@ class Actor {
   virtual void LookAtPlayer(float seconds) = 0;
   virtual M::V3 MenuScreens() const = 0;
   virtual void Say(std::string const& what) = 0;
-  virtual void SayVoiced(std::string const& what, std::string const& soundFrom) { Say(what); }
-  virtual void SayWithSound(std::string const& what, int sound) { Say(what); }
+  void Line(std::string_view key, Lines::Vars const& vars = {}, bool clipBefore = true) {
+    Lines::Said s;
+    if (!Lines::Next(key, s, vars)) return;
+    if (!clipBefore) s.first.clear();
+    SayLine(s);
+  }
+  virtual void SayLine(Lines::Said const& line) { Say(line.text); }
   virtual void AnimSpeed(float speed) = 0;
   virtual void HeadTilt(float pitchDeg, float rollDeg, float seconds) = 0;
   virtual void CloseEyes(float seconds) = 0;

@@ -46,65 +46,26 @@ inline std::string NameOf(std::string const& model, std::vector<std::string> con
   return "";
 }
 
-using S = Voice::Sound;
-struct Pair {
-  char const* voice;
-  char const* text;
-  S sound;
-};
-inline constexpr Pair kOtherIn[] = {{"ooh, is that who I think it is? hehe~", "ooh, is that @? hehe~", S::OtherPhoto1},
-                                    {"someone looks so serious here, hehe", "@ looks so serious here, hehe", S::OtherPhoto3}};
-inline constexpr Pair kOtherTook[] = {{"so this is what you two get up to~", nullptr, S::OtherPhoto2}, {"hmm~ someone took a nice one.", "hmm~ @ took a nice one.", S::OtherPhoto4}};
-inline constexpr Pair kOtherInDry[] = {{"them again. figures.", "@ again. figures.", S::OtherPhoto2}, {"...that one's not mine.", "...that one's @'s.", S::OtherPhoto1}};
-inline constexpr Pair kOtherTookDry[] = {{"...that one's not mine.", "...that one's @'s.", S::OtherPhoto1}, {"huh. not bad.", "huh. not bad, @.", S::OtherPhoto3},
-                                         {"you two, huh.", "you and @, huh.", S::OtherPhoto4}};
-inline constexpr Pair kWithYou[] = {{"hmph. you look awfully happy there~", nullptr, S::OtherWithYou1},
-                                    {"wait, you two?! ...hmph.", "wait, you and @?! ...hmph.", S::OtherWithYou2},
-                                    {"they get a picture with you? ...I want one too!", "@ gets a picture with you? ...I want one too!", S::OtherWithYou3},
-                                    {"that's... cute. I guess. hmph~", nullptr, S::OtherWithYou4}};
-inline constexpr Pair kWithYouDry[] = {{"...you two look close.", nullptr, S::OtherWithYou1}, {"uh. I'll pretend I didn't see that.", nullptr, S::OtherWithYou2},
-                                       {"that's... a lot of smiling.", nullptr, S::OtherWithYou3}, {"hm. ...should I be jealous? kidding.", nullptr, S::OtherWithYou4}};
-inline constexpr Pair kFor[] = {{"one for them! hehe~", "one for @! hehe~", S::ForOther1}, {"they have to see this~", "@ has to see this~", S::ForOther2}};
-inline constexpr Pair kForDry[] = {{"...one for them. they'd want it.", "...one for @. they'd want it.", S::ForOther1},
-                                   {"they keep asking for these.", "@ keeps asking for these.", S::ForOther2}};
-inline constexpr char const* kOurs[] = {"remember this one?", "hehe, remember this one?", "look! remember this?", "remember this? hehe"};
-inline constexpr char const* kUnknown[] = {"I like this one~"};
-inline constexpr char const* kUnknownDry[] = {"this one's nice."};
-
 struct Said {
-  std::string text, voice;
-  S sound = S::Count;
-  bool empty() const { return text.empty(); }
+  char const* key = nullptr;
+  std::string name;
+  bool empty() const { return !key; }
 };
-inline int Wrap(int pick, int n) { return ((pick % n) + n) % n; }
-template <size_t N>
-inline Said Pick(char const* const (&list)[N], int pick) {
-  std::string s = list[Wrap(pick, (int)N)];
-  return {s, s};
-}
-template <size_t N>
-inline Said Pick(Pair const (&list)[N], int pick, std::string const& name) {
-  auto const& p = list[Wrap(pick, (int)N)];
-  std::string text = p.text && !name.empty() ? p.text : p.voice;
-  if (auto at = text.find('@'); at != std::string::npos) text.replace(at, 1, name);
-  return {text, p.voice, p.sound};
-}
 
-inline Said Line(Tag const& t, std::string const& now, std::vector<std::string> const& installed, bool special, int pick) {
-  bool dry = Characters::For(now).manner == Characters::Manner::Dry;
+inline Said Line(Tag const& t, std::string const& now, std::vector<std::string> const& installed, bool special) {
   auto w = Of(t, now);
-  if (w == Whose::Ours) return Pick(kOurs, pick);
-  if (w == Whose::Unknown || !special) return dry ? Pick(kUnknownDry, pick) : Pick(kUnknown, pick);
+  if (w == Whose::Ours) return {"photo.ours", ""};
+  if (w == Whose::Unknown || !special) return {"photo.unknown", ""};
   std::string name = NameOf(t.model, installed);
-  if (w == Whose::OtherWithYou) return dry ? Pick(kWithYouDry, pick, name) : Pick(kWithYou, pick, name);
-  if (t.her == 1) return dry ? Pick(kOtherInDry, pick, name) : Pick(kOtherIn, pick, name);
-  return dry ? Pick(kOtherTookDry, pick, name) : Pick(kOtherTook, pick, name);
+  bool named = !name.empty();
+  if (w == Whose::OtherWithYou) return {named ? "photo.withyou" : "photo.withyou.noname", name};
+  if (t.her == 1) return {named ? "photo.other" : "photo.other.noname", name};
+  return {named ? "photo.othertook" : "photo.othertook.noname", name};
 }
-inline Said ForLine(std::string const& other, std::string const& now, std::vector<std::string> const& installed, int pick) {
+inline Said ForLine(std::string const& other, std::string const& now, std::vector<std::string> const& installed) {
   if (other.empty() || Person(other) == Person(now)) return {};
-  bool dry = Characters::For(now).manner == Characters::Manner::Dry;
   std::string name = NameOf(other, installed);
-  return dry ? Pick(kForDry, pick, name) : Pick(kFor, pick, name);
+  return {name.empty() ? "photo.for.noname" : "photo.for", name};
 }
 inline std::string OtherKnown(std::vector<std::pair<int, Tag>> const& tags, std::string const& now, std::vector<std::string> const& installed) {
   int best = -1;

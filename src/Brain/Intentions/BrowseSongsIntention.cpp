@@ -95,7 +95,7 @@ class BrowseSongs : public Intention {
     yourTop = LP::TopRow();
     Note("start (song: " + PrivateLog::Song(prev.songName) + ")");
     a.Face(Expression::Joy, 0.5f, 1.5f);
-    a.Say(Pick({"ooh, what's in here~", "can I look?", "hmm~ songs..."}));
+    a.Line("browse.look");
     if (a.Now().posture == Posture::Seated) {
       a.StandUp();
       Enter(Step::GetUp);
@@ -165,9 +165,7 @@ class BrowseSongs : public Intention {
           said = true;
           bool likes = Rng::Chance(0.7f);
           a.Face(likes ? Expression::Joy : Expression::Relaxed, likes ? 0.8f : 0.4f, 2.5f);
-          a.Say(likes ? (pick.wildcard ? Pick({"ooh, never heard this one~", "this sounds fun!", "hmm~ what's this one?"})
-                                       : Pick({"ooh, this one~", "I like this one", "hehe, this one!"}))
-                      : Pick({"hmm... nah", "not this one~", "eh, maybe not"}));
+          a.Line(likes ? pick.wildcard ? "browse.unknown" : "browse.likes" : "browse.not");
           if (likes) a.Feel().On(Feel::Explored, {});
         }
         if (t > listenFor * 0.6f && !glanced) glanced = true, a.LookAtPlayer(1.2f);
@@ -268,7 +266,7 @@ class BrowseSongs : public Intention {
 
   void NeverMind(Actor& a) {
     Note(std::string("player busy (") + lastWhy + ")");
-    a.Say(Pick({"oh, never mind~", "ah, you're busy"}));
+    a.Line("browse.busy");
     a.Face(Expression::Relaxed, 0.5f, 1.5f);
     Finish(a, "restored: not needed (nothing touched)");
   }
@@ -279,7 +277,7 @@ class BrowseSongs : public Intention {
     if (laser) MenuLaser::Reset();
     laser = false;
     Note(std::string("player moved (") + lastWhy + "): stopped");
-    a.Say(Pick({"oh! go ahead~", "ah, sorry~ your turn", "oops, all yours"}));
+    a.Line("browse.yours");
     a.Face(Expression::Joy, 0.4f, 1.5f);
     a.LookAtPlayer(1.5f);
     HandOver(a);
@@ -304,7 +302,7 @@ class BrowseSongs : public Intention {
     bool useWild = !wild.empty() && (ok.empty() || Rng::Chance(0.5f));
     auto& from = useWild ? wild : ok;
     if (from.empty()) {
-      a.Say("hmm, nothing new~");
+      a.Line("browse.nothing");
       return Finish(a, "restored: not needed (no suitable entry)");
     }
     pick = from[Rng::RangeInt(0, (int)from.size() - 1)];
@@ -325,7 +323,7 @@ class BrowseSongs : public Intention {
     laser = true;
     said = glanced = false;
     Note("browsing to " + PrivateLog::Song(pick.songName) + (pick.wildcard ? " (wildcard)" : ""));
-    a.Say(Pick({"hmm...", "let's see~", "ooh~"}));
+    a.Line("browse.scroll");
     Enter(Step::Browse);
   }
 

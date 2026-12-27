@@ -45,11 +45,7 @@ inline std::string Tries(int fails) {
   int tries = fails + 1;
   return tries >= 4 && tries <= 7 ? kWords[tries - 4] : "so many";
 }
-inline std::string Line(int pick) {
-  static char const* const kLines[] = {"you did it!! after all those tries~", "you finally beat it!! i knew you could~",
-                                       "yaaay! after all those tries, you did it~!"};
-  return kLines[(pick % 3 + 3) % 3];
-}
+inline std::string TriesKey(int fails) { return fails + 1 >= 4 && fails + 1 <= 7 ? "tries." + std::to_string(fails + 1) : "tries.many"; }
 
 void Install(std::string dir, int64_t self, std::string (*unseal)(std::string_view));
 std::optional<int> SongEnded(std::string const& key, std::string const& who, std::string const& result, bool replay);

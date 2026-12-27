@@ -217,7 +217,7 @@ class HumSway : public Intention {
     rate = Rng::Range(0.35f, 0.5f);
     a.Face(Expression::Relaxed, 0.5f, length);
     if (Rng::Chance(0.4f)) a.CloseEyes(1.2f);
-    if (Rng::Chance(0.5f)) a.Say("hm~ hmm~");
+    if (Rng::Chance(0.5f)) a.Line("dance.hum");
     step = "humming";
   }
   Status Tick(Actor& a, float dt) override {

@@ -147,7 +147,7 @@ void SetPending(Pending p) {
                             havePending = false;
                             a.LookAtPlayer(2.5f);
                             a.Face(Expression::Joy, 0.5f, 2);
-                            a.Say(Rng::Chance(0.5f) ? "one sec~ this first!" : "in a moment, okay?");
+                            a.Line("saber.busy");
                           },
                           [](Actor const&) { return havePending; }});
   comp->ForceIntention("hand-saber");
@@ -342,14 +342,14 @@ void ReadControllers(Ctrl out[2]) {
 
 bool gripIgnored[2] = {false, false};
 
-void ShowNo(Actor& actor, char const* words) {
+void ShowNo(Actor& actor, char const* line) {
   actor.LookAtPlayer(2.8f);
   actor.Face(Expression::Sad, 0.6f, 2.5f);
   actor.SayNo();
-  actor.Say(words);
+  actor.Line(line);
 }
 void NotOnThisMap(Actor& actor) {
-  ShowNo(actor, "not on this map...");
+  ShowNo(actor, "saber.never.map");
 }
 
 void RefuseThrows(Actor& actor, Body& body, UnityEngine::Transform* self) {
@@ -576,7 +576,7 @@ void DetectOffer(Actor& actor, Body& body, UnityEngine::Transform* self, float r
       actor.LookAtPlayer(2.5f);
       actor.Face(Expression::Joy, 1, 2.0f);
       actor.FaceMicro(MicroKind::BrowFlash);
-      actor.Say(switched ? "that one? okay~" : "I know~ soon!");
+      actor.Line(switched ? "saber.kept.other" : "saber.kept.soon");
       HandHaptics::Tap(i, true);
       nodTime = 0;
       offerCooldown = kRepeatCooldown;
@@ -604,7 +604,7 @@ void KeepInHand(Actor& actor) {
   if (MenuHandles::TakenBack(hand)) {
     Drv::TakeOffer();
     inHerHand = -1;
-    actor.Say(Rng::Chance(0.5f) ? "oh, okay~" : "you play then!");
+    actor.Line("saber.tookback");
     return;
   }
   if (!MenuHandles::Hers(hand)) return;
@@ -625,7 +625,7 @@ void WarnAboutMap(Actor& actor, float dt) {
   if (Context::Current() == GameContext::Song && Duel::TakeNotThisMap()) {
     actor.LookAtPlayer(2.5f);
     actor.Face(Expression::Shy, 0.5f, 2.5f);
-    actor.Say(Rng::Chance(0.5f) ? "I can't follow this one... our duel's the next song, okay?" : "not this map~ I'll watch, then we duel!");
+    actor.Line("duel.cantmap");
   }
   bool saber = Drv::PeekOffer().kind == Drv::OfferKind::Hand, duel = !saber && Duel::Armed() && !SoloShow::Hers();
   if (Context::Current() != GameContext::Menu || (!saber && !duel)) {
@@ -643,8 +643,8 @@ void WarnAboutMap(Actor& actor, float dt) {
   if (!LevelPicker::CantJoin(p)) return;
   actor.LookAtPlayer(2.5f);
   actor.Face(Expression::Sad, 0.5f, 2.5f);
-  if (saber) actor.Say(Rng::Chance(0.5f) ? "I can't play on this one... another?" : "not this map, I could only watch!");
-  else actor.Say(Rng::Chance(0.5f) ? "a duel on this one? I can't follow it... another?" : "not this map for our duel~ pick another!");
+  if (saber) actor.Line("saber.cantmap");
+  else actor.Line("duel.cantmap.pick");
 }
 
 void CollectOffer(Actor& actor, Song::Now const& song, float dt) {
@@ -667,7 +667,7 @@ void CollectOffer(Actor& actor, Song::Now const& song, float dt) {
   Drv::StampOffer(actor.Now().songEndCount);
   if (auto never = NeverTakes(); never && song.time > 3 && !havePending && !c.on && !Drv::Active()) {
     Drv::TakeOffer();
-    ShowNo(actor, "sorry, I can't...");
+    ShowNo(actor, "saber.never");
     return;
   }
   std::string why, doing = Doing();
@@ -720,7 +720,7 @@ void LateUpdate(Actor& actor, Body& body, UnityEngine::Transform* self, V3 , flo
     }
     if (grinIn > 0 && (grinIn -= rdt) <= 0) {
       int pick = Rng::RangeInt(0, 2);
-      if (grinFumbled && Rng::Chance(0.5f)) actor.Say(Rng::Chance(0.5f) ? "phew~" : "got it!");
+      if (grinFumbled && Rng::Chance(0.5f)) actor.Line("saber.fumble");
       actor.Face(pick == 0 ? Expression::Joy : pick == 1 ? Expression::Smug : Expression::Relaxed, Rng::Range(0.55f, 0.85f), Rng::Range(1.0f, 1.8f));
     }
     if (havePending) {

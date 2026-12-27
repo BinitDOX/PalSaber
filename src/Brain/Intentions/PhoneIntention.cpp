@@ -63,13 +63,6 @@ V3 You() {
   return add(at, v3(0, -0.3f, 0));
 }
 float YawTo(V3 from, V3 to) { return std::atan2(to.x - from.x, to.z - from.z) * RAD; }
-template <size_t N>
-char const* Pick(char const* const (&lines)[N]) {
-  static int last = -1;
-  int i = Rng::RangeInt(0, (int)N - 1);
-  if (i == last) i = (i + 1) % (int)N;
-  return lines[last = i];
-}
 
 class Phone : public Intention {
  public:
@@ -261,7 +254,7 @@ class Phone : public Intention {
     if ((smile -= dt) <= 0) {
       smile = Rng::Range(8, 18);
       if (Rng::Chance(0.6f)) a.Face(Rng::Chance(0.75f) ? Expression::Joy : Expression::Surprised, 0.5f, 2);
-      if (Rng::Chance(0.25f)) a.Say("hehe");
+      if (Rng::Chance(0.25f)) a.Line("phone.giggle");
     }
     if ((glance -= dt) <= 0) {
       glance = Rng::Range(6, 14);
@@ -322,8 +315,7 @@ class Phone : public Intention {
     a.Loop(Rest(), 0.35f);
     if (!seated && !a.FacesPlayer()) a.WalkTo(a.Position(), YawTo(a.Position(), a.PlayerHead()));
     if (Rng::Chance(0.5f)) {
-      static char const* const lines[] = {"hold still~", "say cheese!", "don't look..."};
-      a.Say(Pick(lines));
+      a.Line("phone.shoot");
     }
     step = "taking a picture of player";
     return Status::Running;
@@ -348,10 +340,10 @@ class Phone : public Intention {
     PhotoWho::Said forLine;
     if (Rng::Chance(0.15f)) {
       auto installed = Content::Characters();
-      forLine = PhotoWho::ForLine(PhotoWho::OtherKnown(Photos::Store().Tags(), who, installed), who, installed, Rng::RangeInt(0, 99));
+      forLine = PhotoWho::ForLine(PhotoWho::OtherKnown(Photos::Store().Tags(), who, installed), who, installed);
     }
-    if (!forLine.empty()) a.SayWithSound(forLine.text, (int)forLine.sound), ((void)0);
-    else if (Rng::Chance(0.4f)) a.Say("hehe");
+    if (!forLine.empty()) a.Line(forLine.key, {{"name", forLine.name}}), ((void)0);
+    else if (Rng::Chance(0.4f)) a.Line("phone.giggle");
     return BackToLook(a, Rng::Range(6, 10));
   }
 
@@ -371,18 +363,15 @@ class Phone : public Intention {
     else if (!a.FacesPlayer()) a.WalkTo(a.Position(), YawTo(d, v3(0, 0, 0)));
     a.LookAtPlayer(2);
     a.Face(Expression::Joy, 0.6f, 2.5f);
-    static char const* const lines[] = {"hey, look at this one~", "look, look!", "is this you? hehe"};
-    static char const* const olds[] = {"remember this one?", "look what I found!", "aww, look, an old one~"};
-    static char const* const more[] = {"and this one?", "wait, one more~", "ooh, and this!"};
     std::string const& now = getPluginConfig().Character.GetValue();
     auto tag = Photos::Store().Who(id);
     auto whose = PhotoWho::Of(tag, now);
     bool other = whose == PhotoWho::Whose::Other || whose == PhotoWho::Whose::OtherWithYou;
     PhotoWho::Said line;
     if (other || (old && whose == PhotoWho::Whose::Unknown))
-      line = PhotoWho::Line(tag, now, Content::Characters(), other && Rng::Chance(PhotoWho::kChance), Rng::RangeInt(0, 99));
-    else line.text = line.voice = old ? Pick(olds) : inARow > 0 ? Pick(more) : Pick(lines);
-    line.sound != PhotoWho::S::Count ? a.SayWithSound(line.text, (int)line.sound) : a.Say(line.text);
+      line = PhotoWho::Line(tag, now, Content::Characters(), other && Rng::Chance(PhotoWho::kChance));
+    else line.key = old ? "photo.show.old" : inARow > 0 ? "photo.show.more" : "photo.show";
+    a.Line(line.key, {{"name", line.name}});
     step = "coming to show a picture";
     return Status::Running;
   }
@@ -420,8 +409,7 @@ class Phone : public Intention {
     else a.LookAtPlayer(0.4f);
     if (old) return TickOld(a, at, fwd, dt);
     if (t > 3.5f && t - dt <= 3.5f) {
-      static char const* const lines[] = {"shall I keep it?", "what do you think?", "good one?"};
-      a.Say(Pick(lines));
+      a.Line("phone.keep");
       a.HeadTilt(0, Rng::Chance(0.5f) ? 9.0f : -9.0f, 1.6f);
     }
     auto answer = t > 0.9f ? Answer(at, fwd, dt) : NodShake::Answer::None;
@@ -431,13 +419,13 @@ class Phone : public Intention {
       t = 0;
       head.Reset();
       a.Face(Expression::Surprised, 0.5f, 1.2f);
-      a.Say("no? delete it?");
+      a.Line("phone.delete");
       return Status::Running;
     }
     float d = len(flat(sub(at, a.Position())));
     if (t < kAnswer + Tips::ExtraWaitFor("ask:keep-photo") && d < 1.8f) return Status::Running;
     a.Face(Expression::Relaxed, 0.4f, 2);
-    a.Say("okay, later~");
+    a.Line("phone.later");
     showWish.Unanswered(Now());
     return Leave(a);
   }
@@ -446,14 +434,12 @@ class Phone : public Intention {
     if (answer == NodShake::Answer::None) {
       if (t < 7 && len(flat(sub(at, a.Position()))) < 1.8f) return Status::Running;
       a.Face(Expression::Relaxed, 0.5f, 2);
-      a.Say("hehe~");
+      a.Line("phone.liked");
       return Leave(a);
     }
     bool yes = answer == NodShake::Answer::Yes;
-    static char const* const fond[] = {"me too~", "that was fun!", "we should make more"};
-    static char const* const no[] = {"haha, no? I like it!", "too late, it's mine~", "hehe, you look funny there"};
     a.Face(yes ? Expression::Joy : Expression::Smug, 0.8f, 2.5f);
-    a.Say(yes ? Pick(fond) : Pick(no));
+    a.Line(yes ? "phone.yes" : "phone.no");
     auto& m = a.Feel();
     if (yes) m.valence = clamp01(m.valence + 0.03f), m.affection = clamp01(m.affection + 0.003f);
     phase = Phase::Told;
@@ -476,12 +462,10 @@ class Phone : public Intention {
       auto& m = a.Feel();
       if (Rng::Chance(std::clamp(0.2f + 0.6f * m.valence + 0.2f * m.mischief, 0.0f, 0.85f))) {
         a.Face(Expression::Joy, 0.7f, 2.2f);
-        static char const* const lines[] = {"haha, okay, gone!", "haha, it was a bit silly", "hehe, we'll make a better one"};
-        a.Say(Pick(lines));
+        a.Line("phone.gone");
       } else {
         a.Face(Expression::Angry, 0.35f, 2.2f);
-        static char const* const lines[] = {"mou... I liked it", "hmph. gone", "aww... okay"};
-        a.Say(Pick(lines));
+        a.Line("phone.gone.liked");
         m.valence = clamp01(m.valence - 0.02f);
       }
       return Status::Running;
@@ -496,8 +480,7 @@ class Phone : public Intention {
     Photos::Show(Photos::Mark::Kept);
     a.Face(Expression::Joy, 0.9f, 3);
     a.FaceMicro(MicroKind::BrowFlash, 1);
-    static char const* const lines[] = {"yay! I'm keeping it", "hehe, it's a good one", "nice~ saved!"};
-    a.Say(Pick(lines));
+    a.Line("phone.kept");
     a.HeadTilt(0, Rng::Chance(0.5f) ? 10.0f : -10.0f, 1.5f);
     auto& m = a.Feel();
     m.valence = clamp01(m.valence + 0.05f), m.affection = clamp01(m.affection + 0.006f);
@@ -529,8 +512,7 @@ class Phone : public Intention {
     wasSelfie = false;
     if (!a.Moving()) a.Loop(Rest(), 0.35f);
     a.Face(Expression::Surprised, 0.5f, 1);
-    static char const* const lines[] = {"ooh, a picture of me?", "okay, make me look good!", "wait, let me pose~"};
-    a.Say(Pick(lines));
+    a.Line("phone.pose");
     step = "posing for a photo";
   }
   Status TickLent(Actor& a, float dt) {
@@ -540,8 +522,7 @@ class Phone : public Intention {
       a.Face(Expression::Joy, 0.8f, 2.5f);
       if (shots > 0) {
         Photos::Open(Photos::LastTaken());
-        static char const* const lines[] = {"let me see! ooh~", "hehe, show me!", "thanks~"};
-        a.Say(Pick(lines));
+        a.Line("phone.see");
       }
       return BackToLook(a, Rng::Range(6, 10));
     }
@@ -549,12 +530,12 @@ class Phone : public Intention {
     V3 phone;
     HandProps::PhonePosition(phone);
     a.LookAt(phone, 0.3f);
-    if (Photos::Full()) a.Say("it's full! we have to delete some first"), a.Face(Expression::Surprised, 0.6f, 1.5f);
+    if (Photos::Full()) a.Line("phone.full"), a.Face(Expression::Surprised, 0.6f, 1.5f);
     bool selfie = Photos::Selfie();
     if (selfie != wasSelfie) {
       wasSelfie = selfie;
       poseLeft = std::min(poseLeft, 0.3f);
-      if (selfie) a.Say("a selfie! wait for me~");
+      if (selfie) a.Line("phone.selfie");
     }
     if (selfie && !seated && !a.Moving() && (settle -= dt) <= 0) {
       settle = 1.2f;
@@ -575,7 +556,7 @@ class Phone : public Intention {
     if ((poseLeft -= dt) <= 0 || snap) NextPose(a);
     HandProps::Pose(pose, phone);
     if (t > kLendFor) {
-      a.Say("okay, can I have it back~?");
+      a.Line("phone.back");
       Photos::TakeBack();
     }
     return Status::Running;
@@ -596,7 +577,7 @@ class Phone : public Intention {
     Expression faces[] = {Expression::Joy, Expression::Joy, Expression::Joy, Expression::Shy, Expression::Smug, Rng::Chance(0.5f) ? Expression::Wink : Expression::Smug};
     a.Face(faces[pose], pose == 2 ? 1.0f : 0.75f, poseLeft + 0.5f);
     a.HeadTilt(0, pose == 4 ? 0.0f : (Rng::Chance(0.5f) ? 1.0f : -1.0f) * Rng::Range(5, 12), poseLeft);
-    if (Rng::Chance(0.15f)) a.Say("hehe");
+    if (Rng::Chance(0.15f)) a.Line("phone.giggle");
   }
 
   static void Read(Actor& a) {

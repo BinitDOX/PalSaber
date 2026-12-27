@@ -89,16 +89,4 @@ inline Fist PumpAt(float t) {
   float p = std::clamp((t - 0.22f) / 0.78f, 0.0f, 1.0f), swing = std::sin(p * 2 * 3.14159265f);
   return {0.10f + 0.16f * std::fabs(swing) * (p < 0.5f ? 1.0f : 0.8f), 0.24f + 0.04f * std::fabs(swing), w};
 }
-
-enum class Line { Praise, Big, Own };
-constexpr char const* kPraise[] = {"nice trick!", "ooh, cool trick!", "that was so cool!", "slick~!", "smooth!", "how do you do that?"};
-constexpr char const* kBigLines[] = {"whoa, what a trick!", "you caught it!? so cool!", "that was amazing!", "wow, that long!?"};
-constexpr char const* kOwnLines[] = {"check this out!", "I know some moves too~", "my turn, look!", "watch this one~"};
-inline char const* Say(Line l, Kind kind, int roll, int& last) {
-  auto list = l == Line::Praise ? kPraise : l == Line::Big ? kBigLines : kOwnLines;
-  int n = l == Line::Praise ? 6 : 4, i = roll % n;
-  auto no = [&](int k) { return k == last || (l == Line::Big && k == 1 && kind != Kind::Throw); };
-  for (int k = 0; k < n && no(i); k++) i = (i + 1) % n;
-  return list[last = i];
-}
 }

@@ -51,11 +51,11 @@ void CompanionState::Face(Expression e, float weight, float seconds) {
   faceTimer = seconds > 0 ? seconds : 1e9f;
   if (e == Expression::Neutral) faceHeld = false;
   if (Singing::Now()) return;
-  if (e == Expression::Yawn) Voice::Play(Voice::Sound::Yawn);
-  else if (weight >= 0.6f && (e == Expression::Surprised || e == Expression::Scared)) Voice::Play(Voice::Sound::Gasp);
-  else if (weight >= 0.6f && e == Expression::Sleepy) Voice::Play(Voice::Sound::Sigh);
-  else if (weight >= 0.6f && e == Expression::Shy) Voice::Play(Voice::Sound::Shy);
-  else if (weight >= 0.6f && (e == Expression::Sad || e == Expression::Cry)) Voice::Play(Voice::Sound::Sad);
+  if (e == Expression::Yawn) Voice::OfFace(Voice::Sound::Yawn);
+  else if (weight >= 0.6f && (e == Expression::Surprised || e == Expression::Scared)) Voice::OfFace(Voice::Sound::Gasp);
+  else if (weight >= 0.6f && e == Expression::Sleepy) Voice::OfFace(Voice::Sound::Sigh);
+  else if (weight >= 0.6f && e == Expression::Shy) Voice::OfFace(Voice::Sound::Shy);
+  else if (weight >= 0.6f && (e == Expression::Sad || e == Expression::Cry)) Voice::OfFace(Voice::Sound::Sad);
 }
 
 void CompanionState::LookAt(V3 world, float seconds) {
@@ -99,19 +99,15 @@ void CompanionState::Say(std::string const& what) {
   said = what;
   saidTimer = 4;
   bubble.Show(what);
-  if (!Singing::Now()) Voice::FromLine(what);
 }
-void CompanionState::SayVoiced(std::string const& what, std::string const& soundFrom) {
-  said = what;
-  saidTimer = 4;
-  bubble.Show(what);
-  if (!Singing::Now()) Voice::FromLine(soundFrom);
-}
-void CompanionState::SayWithSound(std::string const& what, int sound) {
-  said = what;
-  saidTimer = 4;
-  bubble.Show(what);
-  if (!Singing::Now()) Voice::PlayForLine((Voice::Sound)sound);
+void CompanionState::SayLine(Lines::Said const& line) {
+  for (auto const& c : line.first)
+    if (Voice::PlayForLine((Voice::Sound)c.sound, c.take)) break;
+  Say(line.text);
+  if (Singing::Now() || line.clip.sound < 0) return;
+  auto s = (Voice::Sound)line.clip.sound;
+  if (line.always) Voice::PlayForLine(s, line.clip.take);
+  else Voice::ForWords(s, line.small, line.clip.take);
 }
 
 void CompanionState::AnimSpeed(float speed) {

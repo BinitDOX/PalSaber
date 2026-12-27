@@ -40,8 +40,7 @@ class PlayCatch : public Intention {
     if (!herIdea) {
       a.LookAtPlayer(2);
       a.Face(Expression::Joy, 0.8f, 2.5f);
-      static char const* const lines[] = {"ooh, a ball!", "catch? yeah!", "ready~!"};
-      a.Say(lines[Rng::RangeInt(0, 2)]);
+      a.Line("catch.shown");
       start = true;
       Catch::Joins(false);
     }

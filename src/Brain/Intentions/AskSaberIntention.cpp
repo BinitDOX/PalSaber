@@ -101,7 +101,7 @@ class AskSaber : public Intention {
           Drv::OfferHand(h, true);
           a.Face(Expression::Joy, 1, 2.5f);
           a.FaceMicro(MicroKind::BrowFlash, 1);
-          a.Say(Rng::Chance(0.5f) ? "really? yay!" : "thank you!");
+          a.Line("saber.ask.got");
           if (auto c = Companion::Instance()) c->ForceIntention("steal-saber");
           return Status::Done;
         }
@@ -146,14 +146,7 @@ class AskSaber : public Intention {
     a.LookAtPlayer(1.6f);
     a.Face(asks == 1 ? Expression::Shy : Expression::Sad, asks == 1 ? 0.5f : 0.35f, wait);
     a.HeadTilt(3, side * (asks == 1 ? 9.0f : -10.0f), 2.5f);
-    static char const* const kFirst[] = {"can I play too~?", "hm? can I?", "may I...?", "one saber for me?"};
-    static char const* const kAgain[] = {"pleaaase?", "just a little?", "hm~? please?"};
-    static int last = -1, lastAgain = -1;
-    int& l = asks == 1 ? last : lastAgain;
-    int n = asks == 1 ? 4 : 3;
-    l = l < 0 ? Rng::RangeInt(0, n - 1) : (l + Rng::RangeInt(1, n - 1)) % n;
-    Voice::Play(Voice::Sound::Hm);
-    a.Say(asks == 1 ? kFirst[l] : kAgain[l]);
+    a.Line(asks == 1 ? "saber.ask" : "saber.ask.again");
     phase = Phase::Asking;
     step = asks == 1 ? "asks for a saber" : "asks again";
   }
@@ -191,7 +184,7 @@ class AskSaber : public Intention {
     a.LookAtPlayer(1.2f);
     a.Face(pouts ? Expression::Angry : Expression::Relaxed, pouts ? 0.4f : 0.6f, 3);
     a.HeadTilt(pouts ? 10 : 5, 0, 1.4f);
-    a.Say(pouts ? (Rng::Chance(0.5f) ? "mou... okay" : "hmph. later then") : Rng::Chance(0.5f) ? "...next time!" : "okay, you play~");
+    a.Line(pouts ? "saber.ask.pout" : "saber.ask.fine");
     phase = Phase::Letdown;
     t = 0;
     wait = 1.3f;

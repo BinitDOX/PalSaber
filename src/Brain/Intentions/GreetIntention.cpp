@@ -41,17 +41,6 @@ void MorningPlan(bool m) {
   if (!plan.pout && plan.kind != Kind::FirstHello) plan.line = 4;
 }
 
-template <size_t N>
-char const* Pick(char const* const (&lines)[N]) {
-  return lines[Rng::RangeInt(0, (int)N - 1)];
-}
-constexpr char const* kWelcome[] = {"welcome back!", "oh! welcome back~", "hey, welcome back!", "welcome back, hehe"};
-constexpr char const* kMissed[] = {"I missed you!", "missed you~!", "there you are! I missed you!"};
-constexpr char const* kWhere[] = {"where were you?!", "hey! where were you?!", "where were you all this time?!"};
-constexpr char const* kRelief[] = {"I missed you...", "...don't go so long again, okay?", "hehe... you're back", "I missed you so much..."};
-constexpr char const* kHello[] = {"h-hi...", "hi!", "h-hello..."};
-constexpr char const* kMorning[] = {"mm... good morning~", "good morning~", "g'morning... hehe", "good morning! *yawn*"};
-
 float YawTo(V3 from, V3 to) { return std::atan2(to.x - from.x, to.z - from.z) * RAD; }
 
 class Greet : public Intention {
@@ -167,7 +156,7 @@ class Greet : public Intention {
         a.LookAt(add(head, v3(0, -0.25f, 0)), 0.3f);
         if (t < plan.hugSeconds && len(flat(sub(head, a.Position()))) < 0.62f) return Status::Running;
         a.Face(Expression::Joy, 0.8f, 3);
-        if (Rng::Chance(plan.kind == Kind::Emotional ? 0.9f : 0.6f)) a.Say(Pick(kRelief));
+        if (Rng::Chance(plan.kind == Kind::Emotional ? 0.9f : 0.6f)) a.Line("greet.relief");
         a.WalkStraightTo(ReunionPose::HugSpot(head, Forward(), a.Position(), 0.7f, 75), YawTo(a.Position(), head), 0.45f);
         return Go(Phase::After, "after the hug");
       case Phase::Hello:
@@ -204,10 +193,10 @@ class Greet : public Intention {
     if (said) return;
     said = true;
     switch (plan.line) {
-      case 1: a.Say(Pick(kWelcome)); break;
-      case 2: a.Say(Pick(kMissed)); break;
-      case 3: a.Say(Pick(kWhere)); break;
-      case 4: a.Say(Pick(kMorning)); break;
+      case 1: a.Line("greet.welcome"); break;
+      case 2: a.Line("greet.missed"); break;
+      case 3: a.Line("greet.where"); break;
+      case 4: a.Line("greet.morning"); break;
       default: break;
     }
   }
@@ -239,7 +228,7 @@ class Greet : public Intention {
     float len = Rng::Range(1.3f, 2.2f) * (shy ? 0.7f : 1.0f);
     ReunionPose::Wave(len);
     a.Face(shy ? Expression::Shy : Expression::Joy, shy ? 0.6f : 0.85f, len + 0.5f);
-    if (plan.kind == Kind::FirstHello) a.Say(Pick(kHello));
+    if (plan.kind == Kind::FirstHello) a.Line("greet.first");
     else Line(a);
     return Go(Phase::After, "a wave");
   }

@@ -28,14 +28,14 @@ inline std::optional<Holiday> Today(std::tm const& t, std::string const& who = "
     return h;
   };
   if (m == 12 && d == 31 && t.tm_hour == 23 && t.tm_min == 59 && t.tm_sec >= 30)
-    return set(Kind::Countdown, "newyear", "ooh, it's almost midnight!", Tone::Party, y + 1);
-  if (m == 1 && d == 1) return set(Kind::NewYear, "newyear", "happy new year~! hehe", Tone::Party);
+    return set(Kind::Countdown, "newyear", "holiday.countdown", Tone::Party, y + 1);
+  if (m == 1 && d == 1) return set(Kind::NewYear, "newyear", "holiday.newyear", Tone::Party);
   if (int b = BirthdayMonthDay(who); b && m * 100 + d == b)
-    return set(Kind::HerBirthday, "birthday", Characters::Named(who).manner == Characters::Manner::Dry ? "heh... it's my birthday today, actually." : "ehehe... it's my birthday today~", Tone::Shy);
-  if (m == 10 && d == 31) return set(Kind::Halloween, "halloween", "boo! hehe, happy halloween~", Tone::Tease);
-  if (m == 2 && d == 14) return set(Kind::Valentine, "valentine", "h-happy valentine's day~", Tone::Shy);
-  if (m == 12 && d == 24) return set(Kind::Christmas, "christmas", "ooh, it's christmas eve~ merry christmas!");
-  if (m == 12 && d == 25) return set(Kind::Christmas, "christmas", "merry christmas~! hehe");
+    return set(Kind::HerBirthday, "birthday", "holiday.birthday", Tone::Shy);
+  if (m == 10 && d == 31) return set(Kind::Halloween, "halloween", "holiday.halloween", Tone::Tease);
+  if (m == 2 && d == 14) return set(Kind::Valentine, "valentine", "holiday.valentine", Tone::Shy);
+  if (m == 12 && d == 24) return set(Kind::Christmas, "christmas", "holiday.christmaseve");
+  if (m == 12 && d == 25) return set(Kind::Christmas, "christmas", "holiday.christmas");
   return std::nullopt;
 }
 

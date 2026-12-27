@@ -23,14 +23,20 @@
 #include "UnityEngine/Collider.hpp"
 #include "UnityEngine/Color.hpp"
 #include "UnityEngine/GameObject.hpp"
+#include "UnityEngine/HideFlags.hpp"
 #include "UnityEngine/Material.hpp"
+#include "UnityEngine/Mesh.hpp"
+#include "UnityEngine/MeshFilter.hpp"
+#include "UnityEngine/MeshRenderer.hpp"
 #include "UnityEngine/MonoBehaviour.hpp"
 #include "UnityEngine/Object.hpp"
 #include "UnityEngine/PrimitiveType.hpp"
 #include "UnityEngine/Renderer.hpp"
+#include "UnityEngine/Rendering/ShadowCastingMode.hpp"
 #include "UnityEngine/Shader.hpp"
 #include "UnityEngine/Time.hpp"
 #include "UnityEngine/Transform.hpp"
+#include "UnityEngine/Vector3.hpp"
 #include "Utils/Guard.hpp"
 #include "beatsaber-hook/shared/utils/hooking.hpp"
 #include "beatsaber-hook/shared/utils/il2cpp-functions.hpp"
@@ -129,19 +135,49 @@ GameObject* Piece(UnityEngine::PrimitiveType type, char const* name, UnityEngine
   if (mat) go->GetComponent<UnityEngine::Renderer*>()->set_sharedMaterial(mat);
   return go;
 }
-SafePtrUnity<UnityEngine::Material> ringMat;
+SafePtrUnity<UnityEngine::Material> ringMat, glowMat;
+constexpr float kGlowHigh = 0.28f, kGlowAlpha = 0.34f;
 float ringGlow = 0;
 constexpr float kRingR = 0.35f, kRingG = 0.95f, kRingB = 0.9f;
+void AddGlow(UnityEngine::Transform* parent, float radius) {
+  static char const* const kSoft[] = {"Sprites/Default"};
+  auto mat = Plain({1, 1, 1, 1}, kSoft, 1);
+  if (!mat) return WARN("Sofa seat: marker glow shader unavailable: ring only");
+  constexpr int kRound = 48, kRows = 6;
+  ArrayW<UnityEngine::Vector3> at((kRound + 1) * kRows);
+  ArrayW<UnityEngine::Color> colour((kRound + 1) * kRows);
+  ArrayW<int> tri(kRound * (kRows - 1) * 6);
+  int k = 0;
+  for (int y = 0; y < kRows; y++)
+    for (int i = 0; i <= kRound; i++) {
+      float up = (float)y / (kRows - 1), a = i * 2 * PI / kRound;
+      int v = y * (kRound + 1) + i;
+      at[v] = v3(std::sin(a) * radius, 0.009f + up * kGlowHigh, std::cos(a) * radius);
+      colour[v] = {kRingR, kRingG, kRingB, kGlowAlpha * (1 - up) * (1 - up)};
+      if (y + 1 == kRows || i == kRound) continue;
+      for (int c : {v, v + kRound + 1, v + 1, v + 1, v + kRound + 1, v + kRound + 2}) tri[k++] = c;
+    }
+  auto mesh = UnityEngine::Mesh::New_ctor();
+  mesh->set_hideFlags(UnityEngine::HideFlags::DontUnloadUnusedAsset);
+  mesh->set_vertices(at);
+  mesh->set_colors(colour);
+  mesh->SetTriangles(tri, 0);
+  mesh->RecalculateBounds();
+  auto go = GameObject::New_ctor("Glow");
+  go->get_transform()->SetParent(parent, false);
+  go->AddComponent<UnityEngine::MeshFilter*>()->set_sharedMesh(mesh);
+  auto r = go->AddComponent<UnityEngine::MeshRenderer*>();
+  r->set_sharedMaterial(mat);
+  r->set_shadowCastingMode(UnityEngine::Rendering::ShadowCastingMode::Off);
+  r->set_receiveShadows(false);
+  glowMat = mat;
+}
 void ShowMarker(bool on) {
   if (on && !marker) {
     static char const* const kNames[] = {"Standard", "Legacy Shaders/Diffuse"};
     auto ring = Plain({kRingR, kRingG, kRingB, 0}, kNames, 2);
-    auto fill = Plain({0.07f, 0.2f, 0.2f, 0}, kNames, 2);
     auto go = GameObject::New_ctor("PalSaberBaseMarker");
     UnityEngine::Object::DontDestroyOnLoad(go);
-    auto disc = Piece(UnityEngine::PrimitiveType::Cylinder, "Fill", go->get_transform(), fill);
-    disc->get_transform()->set_localScale(v3(0.78f, 0.002f, 0.78f));
-    disc->get_transform()->set_localPosition(v3(0, 0.003f, 0));
     constexpr int kParts = 32;
     constexpr float kR = 0.4f;
     for (int i = 0; i < kParts; i++) {
@@ -151,6 +187,7 @@ void ShowMarker(bool on) {
       t->set_localRotation(euler(0, a * RAD, 0));
       t->set_localScale(v3(2 * PI * kR / kParts * 1.08f, 0.004f, 0.03f));
     }
+    AddGlow(go->get_transform(), kR);
     ringMat = ring, ringGlow = 0;
     marker = go;
   }
@@ -162,6 +199,7 @@ void RingGlow(float w) {
   if (!ringMat || (std::fabs(w - ringGlow) < 0.004f && (w == 0) == (ringGlow == 0))) return;
   ringGlow = w;
   float k = 1 + 0.35f * w;
+  if (glowMat) glowMat->set_color({1, 1, 1, 1 + 0.6f * w});
   ringMat->set_color({std::min(1.0f, kRingR * k + 0.12f * w), std::min(1.0f, kRingG * k + 0.05f * w), std::min(1.0f, kRingB * k + 0.05f * w), 0});
 }
 
@@ -205,12 +243,12 @@ bool GoToSofa() {
   V3 target = FromSofa(sp, syaw, kSeatX, 0, kSeatZ);
   Pose2 now{rigPos.x, rigPos.z, 0};
   Pose2 moved = MoveRig(now, head.x, head.z, YawOf(fwd), target.x, target.z, syaw);
-  base = flat(head), floorY = rigPos.y, seat = flat(target);
+  floorY = 0, seat = flat(target);
   t->set_position(v3(moved.x, rigPos.y, moved.z));
   t->set_rotation(qmul(Q::AngleAxis(moved.yaw, v3(0, 1, 0)), rigRot));
   rig = r, active = true;
   ShowMarker(true);
-  Journal::Event("teleport", {Journal::F("to", "sofa"), Journal::F("from_x", base.x), Journal::F("from_z", base.z)});
+  Journal::Event("teleport", {Journal::F("to", "sofa"), Journal::F("from_x", head.x), Journal::F("from_z", head.z)});
   return true;
 }
 

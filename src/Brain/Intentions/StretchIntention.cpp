@@ -136,7 +136,7 @@ class StretchOut : public Intention {
         if (t <= dt) {
           a.LookAtPlayer(2.5f);
           a.Face(Expression::Joy, 0.6f, 2.5f);
-          a.Say(Rng::Chance(0.5f) ? "stretch with me~" : "let's stretch together~");
+          a.Line("stretch.ask");
         }
         Want(Pose(0.6f, 0.1f));
         if (t > 2.0f) Enter(Phase::Moves);
@@ -251,12 +251,10 @@ class StretchOut : public Intention {
       a.CloseEyes(Rng::Range(1.8f, 2.6f));
       a.Face(Expression::Relaxed, 0.7f, 3);
       a.HeadTilt(-7, 0, 2.2f);
-      Voice::Play(Voice::Sound::Stretch);
-      a.SayVoiced("mmmh~", "");
+      a.Line("stretch.up");
     } else if (c == Cue::Sigh) {
       a.Face(Expression::Joy, 0.45f, 3);
-      Voice::Play(Voice::Sound::Sigh);
-      a.SayVoiced(Rng::Chance(0.5f) ? "haa~ much better" : "ahh~ that feels good", "");
+      a.Line("stretch.better");
       if (invite || mirrored) a.LookAtPlayer(2);
     }
   }
@@ -301,7 +299,7 @@ class StretchOut : public Intention {
       yourSide = 0;
       a.Face(Expression::Joy, 0.9f, 2.5f);
       a.LookAtPlayer(2);
-      a.Say(Rng::Chance(0.5f) ? "you too~ hehe, stretching together!" : "stretching together~ mmh!");
+      a.Line("stretch.together");
     }
   }
 

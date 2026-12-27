@@ -37,10 +37,6 @@ V3 You() {
 }
 float YawTo(V3 from, V3 to) { return std::atan2(to.x - from.x, to.z - from.z) * RAD; }
 V3 Polar(float deg, float r) { return v3(std::sin(deg * DEG) * r, 0, std::cos(deg * DEG) * r); }
-template <size_t N>
-char const* Pick(char const* const (&lines)[N]) {
-  return lines[Rng::RangeInt(0, (int)N - 1)];
-}
 
 class FilmInSong : public Intention {
  public:
@@ -129,7 +125,7 @@ class FilmInSong : public Intention {
         if (!a.OnceDone()) return Status::Running;
         Video::Selfie(false);
         Video::Start();
-        if (Rng::Chance(0.4f)) a.Say(Pick({"hehe, I'm filming~", "don't mind me~", "smile!"}));
+        if (Rng::Chance(0.4f)) a.Line("film.you");
         a.Face(Expression::Joy, 0.5f, 2);
         filmA = Rng::Range(1.2f, 2.2f);
         return Next(Phase::FilmA, "filming player");
@@ -143,7 +139,7 @@ class FilmInSong : public Intention {
         Video::Selfie(true);
         a.Face(Rng::Chance(0.3f) ? Expression::Wink : Expression::Joy, 0.9f, selfieFor + 0.5f);
         a.HeadTilt(0, (Rng::Chance(0.5f) ? 1 : -1) * Rng::Range(6, 12), selfieFor);
-        if (Rng::Chance(0.5f)) a.Say(Pick({"selfie~!", "us and the notes!", "hehe, peace~"}));
+        if (Rng::Chance(0.5f)) a.Line("film.selfie");
         return Next(Phase::Selfie, "a selfie with player behind");
       case Phase::Selfie:
         if (t < selfieFor) return Status::Running;
@@ -158,7 +154,7 @@ class FilmInSong : public Intention {
       case Phase::FilmB:
         if (t < filmA && Video::Filming()) return Status::Running;
         Video::Stop("finished");
-        if (Rng::Chance(0.35f)) a.Say("got it~");
+        if (Rng::Chance(0.35f)) a.Line("film.got");
         return PutAway(a);
       case Phase::In:
         if (was < kInPocketIn && t >= kInPocketIn) HandProps::PutAway();
@@ -289,7 +285,7 @@ class ShowVideo : public Intention {
     else if (!a.FacesPlayer()) a.WalkTo(a.Position(), YawTo(d, v3(0, 0, 0)));
     a.LookAtPlayer(2);
     a.Face(Expression::Joy, 0.7f, 2.5f);
-    a.Say(Pick({"look, I filmed you!", "wanna see? I made a video~", "hehe, look at you go!"}));
+    a.Line("film.show");
     return Next(Phase::Go, "coming to show a video");
   }
   Status TickGo(Actor& a) {
@@ -319,7 +315,7 @@ class ShowVideo : public Intention {
     a.LookAtPlayer(0.4f);
     float s = t - shownAt, ask = std::max(4.0f, std::min(Video::Length() + 0.5f, 9.0f));
     if (s > ask && s - dt <= ask) {
-      a.Say(Pick({"shall I keep it?", "cute, right? keep it?", "good one?"}));
+      a.Line("film.keep");
       a.HeadTilt(0, Rng::Chance(0.5f) ? 9.0f : -9.0f, 1.6f);
     }
     auto answer = s > 0.9f ? Answer(at, fwd, dt) : NodShake::Answer::None;
@@ -327,13 +323,13 @@ class ShowVideo : public Intention {
     if (answer == NodShake::Answer::No) {
       head.Reset();
       a.Face(Expression::Surprised, 0.5f, 1.2f);
-      a.Say("no? delete it?");
+      a.Line("phone.delete");
       return Next(Phase::Told, "asking whether to delete it");
     }
     float d = len(flat(sub(at, a.Position())));
     if (s < std::clamp(1.6f * Video::Length(), 14.0f, 24.0f) + Tips::ExtraWaitFor("ask:keep-clip") && d < 1.8f) return Status::Running;
     a.Face(Expression::Relaxed, 0.4f, 2);
-    a.Say("okay, later~");
+    a.Line("phone.later");
     return PutAway(a);
   }
   Status TickTold(Actor& a, float dt) {
@@ -351,10 +347,10 @@ class ShowVideo : public Intention {
       auto& m = a.Feel();
       if (Rng::Chance(std::clamp(0.2f + 0.6f * m.valence + 0.2f * m.mischief, 0.0f, 0.85f))) {
         a.Face(Expression::Joy, 0.7f, 2.2f);
-        a.Say(Pick({"haha, okay, gone!", "hehe, I'll film a better one", "okay okay, deleted~"}));
+        a.Line("film.gone");
       } else {
         a.Face(Expression::Angry, 0.35f, 2.2f);
-        a.Say(Pick({"mou... I liked that one", "hmph. gone", "aww... okay"}));
+        a.Line("film.gone.liked");
         m.valence = clamp01(m.valence - 0.02f);
       }
       return Status::Running;
@@ -367,7 +363,7 @@ class ShowVideo : public Intention {
     Video::Show(Video::Mark::Kept);
     a.Face(Expression::Joy, 0.9f, 3);
     a.FaceMicro(MicroKind::BrowFlash, 1);
-    a.Say(Pick({"yay! I'm keeping it", "hehe, saved~", "our first movie!"}));
+    a.Line("film.kept");
     a.HeadTilt(0, Rng::Chance(0.5f) ? 10.0f : -10.0f, 1.5f);
     auto& m = a.Feel();
     m.valence = clamp01(m.valence + 0.05f), m.affection = clamp01(m.affection + 0.006f);

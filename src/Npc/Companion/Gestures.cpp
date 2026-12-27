@@ -27,7 +27,7 @@ void CompanionState::OnShoo(int outcome) {
     if (std::string(why).rfind("busy", 0) == 0) {
       gaze.LookAtPlayer(1.2f);
       Face(Expression::Relaxed, 0.45f, 1.5f);
-      Say(Rng::Chance(0.5f) ? "hm? in a moment~" : "hm? busy~");
+      Line("shoo.busy");
     }
     return;
   }
@@ -41,15 +41,15 @@ void CompanionState::OnShoo(int outcome) {
   if (outcome == 0) {
     Face(Expression::Smug, 0.7f, 2);
     HeadTilt(0, Rng::Chance(0.5f) ? 10.0f : -10.0f, 1.5f);
-    Say(Rng::Chance(0.5f) ? "hm? me?" : "nope, staying~");
+    Line("shoo.stay");
     return;
   }
   GestureAnswers::offended = outcome == 1;
   if (outcome == 1) {
     mood.On(Feel::Offended, personality);
-    Say(Rng::Chance(0.5f) ? "hmph." : "fine!");
+    Line("shoo.hurt");
   } else {
-    Say(Rng::Chance(0.5f) ? "okay, okay~" : "hehe, going!");
+    Line("shoo.go");
   }
   brain.ForceNext("shooed");
   Face(outcome == 1 ? Expression::Angry : Expression::Joy, 0.6f, 2);
@@ -65,7 +65,7 @@ void CompanionState::OnClap() {
   bool bashful = Rng::Chance(CurrentPersonality().shyness), seated = motion.CurrentPosture() == Posture::Seated;
   Face(bashful ? Expression::Shy : Expression::Joy, 0.9f, 2.8f);
   FaceMicro(MicroKind::BrowFlash, 1);
-  Say(bashful ? "th-thank you..." : "thank you, thank you~");
+  Line(bashful ? "clap.shy" : "clap.thanks");
   if (motion.Busy() || bowTime >= 0) return;
   bowTime = 0;
   bowDeg = seated ? 13.0f : bashful ? 17.0f : 30.0f;
@@ -203,7 +203,7 @@ void CompanionState::UpdateTiltGame(Q playerRot, V3 playerHead, V3 headPos, Star
     case E::Invite:
       Face(Expression::Joy, 0.45f, 4);
       FaceMicro(MicroKind::BrowFlash, 1);
-      Say("hm~?");
+      Line("laugh.hm");
       break;
     case E::Follow:
       Face(Expression::Joy, std::min(0.85f, 0.4f + 0.12f * tiltGame.Rounds()), 5);
@@ -212,8 +212,7 @@ void CompanionState::UpdateTiltGame(Q playerRot, V3 playerHead, V3 headPos, Star
     case E::Giggle:
       Face(Expression::Joy, 1, 2.2f);
       CloseEyes(1.1f);
-      Say("hehehe~");
-      Voice::Play(Voice::Sound::Giggle);
+      Line("laugh.giggle");
       mood.On(Feel::TiltGiggle, personality);
       break;
     case E::Over:

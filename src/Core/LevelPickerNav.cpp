@@ -521,7 +521,7 @@ bool OpenNow(Pick& pick) {
     if (!s.ready || s.levelId.empty()) return false;
     Pick p;
     if (!PickFor(s.levelId, p)) p.songName = "this one";
-    p.levelId = s.levelId, p.characteristic = s.ch, p.difficulty = s.diff, p.reason = "you had it open";
+    p.levelId = s.levelId, p.characteristic = s.ch, p.difficulty = s.diff, p.reason = "you had it open", p.line = "pick.this.open";
     pick = p;
     return true;
   });

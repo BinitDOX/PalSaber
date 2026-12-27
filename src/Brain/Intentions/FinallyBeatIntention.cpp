@@ -39,8 +39,7 @@ class FinallyBeatIntention : public Intention {
     t += dt;
     if (t > 0.55f && !said) {
       said = true;
-      std::string line = FinallyBeat::Line(Rng::RangeInt(0, 2));
-      a.SayVoiced(line, line);
+      a.Line("song.finally");
       a.Face(Expression::Joy, 1.0f, 3.5f);
       a.FaceMicro(MicroKind::BrowFlash);
       if (stands && a.HasAnim("Cheer_Fist")) a.Once("Cheer_Fist", 0.2f);

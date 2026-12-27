@@ -276,7 +276,7 @@ class WalkPast : public Intention {
     if (r < 0.75f) {
       a.LookAtPlayer(1.4f);
       a.Face(r < 0.3f ? Expression::Wink : r < 0.45f ? Expression::Smug : r < 0.6f ? Expression::Joy : Expression::Shy, 0.9f, 1.4f);
-      a.Say(r < 0.4f ? "don't mind me~" : (r < 0.6f ? "hehe" : "..."));
+      a.Line(r < 0.4f ? "past.sorry" : r < 0.6f ? "past.giggle" : "past.quiet");
       a.HeadTilt(0, r < 0.4f ? 10.0f : -8.0f, 1.2f);
     }
   }
@@ -311,7 +311,7 @@ class WalkPast : public Intention {
       speed = kMaxSpeed;
       a.AnimSpeed(std::min(kMaxAnimSpeed, kMaxSpeed / kNormalSpeed));
       a.Face(Expression::Surprised, 0.7f, 1);
-      a.Say("eep!");
+      a.Line("past.eep");
       step = "turning back";
       return;
     }

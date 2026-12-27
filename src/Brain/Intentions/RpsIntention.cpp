@@ -4,6 +4,8 @@
 #include <string>
 
 #include "Brain/Intention.hpp"
+#include "Npc/HeadNo.hpp"
+#include "Npc/Photos.hpp"
 #include "Npc/PlayerInput.hpp"
 #include "Brain/Tired.hpp"
 #include "Config.hpp"
@@ -82,7 +84,7 @@ class RockPaperScissors : public Intention {
         a.LookAtPlayer(2);
         a.ShakeHead(1.0f);
         a.Face(Expression::Relaxed, 0.6f, 2);
-        a.Say(inARow >= 2 ? Tired::StillNoLine() : "not now~");
+        a.Line(inARow >= 2 ? "tired.still" : "rps.notnow");
         return Enter(Phase::Over, "not now");
       }
       auto tired = Tired::Ask(a, "rps");
@@ -91,8 +93,7 @@ class RockPaperScissors : public Intention {
         a.LookAtPlayer(3);
         a.HeadTilt(14, 0, 0.5f);
         a.Face(Expression::Joy, 0.9f, 2);
-        a.Say(Rng::Chance(0.5f) ? "you're on!" : "okay!");
-        Voice::Play(Voice::Sound::Giggle);
+        a.Line("rps.yes");
       }
       tempo = asked.interval;
       if (len(flat(sub(a.Position(), a.PlayerHead()))) > kNear || a.Now().posture != Posture::Standing) {
@@ -114,7 +115,7 @@ class RockPaperScissors : public Intention {
     if (phase != Phase::Over && !ended && Now() - seenAt > Rps::kLookAway) {
       a.Face(Expression::Relaxed, 0.5f, 2);
       a.HeadTilt(4, 8, 0.8f);
-      a.Say("oh... okay~");
+      a.Line("rps.okay");
       quietUntil = Now() + kQuietFor;
       return Status::Done;
     }
@@ -132,8 +133,7 @@ class RockPaperScissors : public Intention {
         }
         if (!invite) return StartRound(a), Status::Running;
         a.LookAtPlayer(kInviteWait);
-        a.Say(Rng::Chance(0.5f) ? "rock, paper, scissors?" : "wanna play?");
-        Voice::Play(Voice::Sound::Hm);
+        a.Line("rps.ask");
         Enter(Phase::Invite, "pumping fist to invite");
         return Status::Running;
       case Phase::Invite: {
@@ -144,12 +144,18 @@ class RockPaperScissors : public Intention {
         if (FreshPump()) {
           tempo = asked.interval;
           a.Face(Expression::Joy, 1, 2);
-          a.Say("yay!");
+          a.Line("rps.yay");
           return StartRound(a), Status::Running;
+        }
+        if (SaidNo(a, dt)) {
+          quietUntil = Now() + kQuietFor;
+          a.Face(Expression::Relaxed, 0.5f, 2);
+          a.Line("rps.okay");
+          return Status::Done;
         }
         if (t < (matches > 0 ? kAgainWait : kInviteWait) + Tips::ExtraWaitFor("ask:rps")) return Status::Running;
         a.Face(Expression::Relaxed, 0.6f, 2);
-        a.Say(matches > 0 ? "okay, that's it then~" : "another time~");
+        a.Line(matches > 0 ? "rps.over" : "rps.another");
         return Status::Done;
       }
       case Phase::Round: return Round(a);
@@ -161,7 +167,14 @@ class RockPaperScissors : public Intention {
 
  private:
   enum class Phase { Walk, Invite, Round, Result, Over };
+  bool SaidNo(Actor& a, float dt) {
+    V3 head, fwd;
+    Photos::YourHead(head, fwd);
+    return headNo.Said(head, fwd, add(a.Position(), v3(0, 1.3f, 0)), dt);
+  }
+  HeadNo headNo;
   void Enter(Phase p, char const* what) {
+    if (p == Phase::Invite) headNo.Reset();
     phase = p, t = 0, step = std::string("rock-paper-scissors: ") + what;
   }
 
@@ -226,7 +239,7 @@ class RockPaperScissors : public Intention {
     if (said < 2 && t >= go - 0.05f) {
       said = 2;
       Voice::Cut(Voice::Sound::Countdown);
-      if (!Voice::Play(Voice::Sound::Shoot)) a.Say("shoot!");
+      if (!Voice::Play(Voice::Sound::Shoot)) a.Line("rps.shoot");
     }
     if (t - go <= Rps::kLate + 0.05f) ReadButtons(std::min(t - go, Rps::kLate));
     if (t < go + Rps::kLate) return Status::Running;
@@ -237,7 +250,7 @@ class RockPaperScissors : public Intention {
     if (r > 0) herWins++;
     else if (r < 0) yourWins++;
     RpsHand::Show(asked.fist, yours);
-    a.Say(std::string(Rps::Name(hers)) + "! vs your " + Rps::Name(yours));
+    a.Line("rps.round", {{"@hers", std::string("rps.") + Rps::Name(hers)}, {"@yours", std::string("rps.") + Rps::Name(yours)}});
     a.LookAtPlayer(2);
     if (r == 0) {
       a.Face(Expression::Joy, 0.8f, 1.5f);
@@ -277,25 +290,19 @@ class RockPaperScissors : public Intention {
     ended = true;
     matches++;
     bool won = herWins > yourWins;
-    char const* wonWords = "";
     (won ? matchesHer : matchesYou)++;
     auto const& m = a.Feel();
     if (won) {
       a.Face(Expression::Joy, 1, 3);
-      Voice::PlayForLine(Voice::Sound::Win);
-      wonWords = "I win~! ";
       if (a.HasAnim("Groove_Bounce_Loop")) a.Loop("Groove_Bounce_Loop", 0.3f), danced = true;
       endFor = 2.6f;
     } else {
       a.Face(Expression::Angry, 0.45f, 2.5f);
-      Voice::Play(Voice::Sound::Pout);
       endFor = 1.8f;
     }
     float p = won ? 0.2f + 0.2f * m.mischief : 0.35f + 0.3f * m.mischief;
     again = Rng::Chance(std::clamp(p, 0.1f, 0.7f));
-    char const* againWords = "";
-    if (again) Voice::PlayForLine(won ? Voice::Sound::OneMore : Voice::Sound::Again), againWords = won ? " one more!" : " again!";
-    a.Say(fmt::format("{}today: you {}, me {}{}", wonWords, matchesYou, matchesHer, againWords));
+    a.Line(won ? again ? "rps.total.won.again" : "rps.total.won" : again ? "rps.total.lost.again" : "rps.total.lost", {{"you", std::to_string(matchesYou)}, {"her", std::to_string(matchesHer)}});
   }
 
   void ReadButtons(float sinceBeat) {

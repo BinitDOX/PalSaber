@@ -6,5 +6,5 @@ void Init();
 void Update(float dt);
 void Record(Run const& run);
 bool ForThisSong(Entry& out);
-std::string Remark();
+char const* Remark();
 }

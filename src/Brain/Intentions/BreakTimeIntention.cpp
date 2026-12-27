@@ -110,11 +110,11 @@ class BreakTime : public Intention {
         a.Face(Expression::Sad, 0.3f, 4);
         a.FacePart(FaceChannel::Mouth, Expression::Joy, 0.35f, 4);
         if (how == BreakWish::How::Water) {
-          a.Say(Rng::Chance(0.5f) ? "here, drink some water!" : "water break~ drink some water!");
+          a.Line("break.water");
           Enter(Phase::Offering, "holding out the water");
         } else {
           a.HeadTilt(6, side * 9, 2.5f);
-          a.Say(Rng::Chance(0.5f) ? "let's take a break~" : "take a break, okay?");
+          a.Line("break.ask");
           Enter(Phase::Told, "suggesting a break");
         }
         break;
@@ -132,11 +132,11 @@ class BreakTime : public Intention {
         if (WaterBottle::Holder() >= 0) {
           took = true;
           a.Face(Expression::Joy, 0.6f, 2.5f);
-          a.Say(Rng::Chance(0.5f) ? "hehe~" : "drink up~");
+          a.Line("break.drink");
           Enter(Phase::Watching, "watching player drink");
         } else if (t > 12) {
           a.Face(Expression::Sad, 0.25f, 2);
-          a.Say("okay... later then");
+          a.Line("break.later");
           Enter(Phase::PutAway, "putting it away");
         }
         break;
@@ -147,21 +147,18 @@ class BreakTime : public Intention {
         if (WaterBottle::SipWithCapOn() && !toldCap) {
           toldCap = true;
           a.Face(Expression::Joy, 0.5f, 2);
-          a.Say(Rng::Chance(0.5f) ? "open it first, silly~" : "the cap~ hehe");
+          a.Line("break.cap");
         }
         if (WaterBottle::Poured() && !toldPour) {
           toldPour = true;
           a.Face(Expression::Surprised, 0.6f, 1.5f);
-          a.Say(Rng::Chance(0.5f) ? "hey! drink it, don't water the floor~" : "ehh?! that's for you!");
-          Voice::Play(Voice::Sound::Hm);
+          a.Line("break.spilt");
         }
         if (WaterBottle::Drank() && !drank) {
           drank = true;
           a.Face(Expression::Joy, 0.8f, 3);
           a.HeadTilt(12, 0, 0.7f);
-          static char const* const kWelcome[] = {"you're welcome~", "you're welcome! feel better?", "anytime~ hehe",
-                                                 "you're welcome~ stay hydrated!"};
-          a.Say(kWelcome[(int)Rng::Range(0.0f, 3.99f)]);
+          a.Line("break.welcome");
           Enter(Phase::Pleased, "pleased");
         } else if (t > 20 || WaterBottle::Dropped()) {
           return Status::Done;
@@ -190,7 +187,7 @@ class BreakTime : public Intention {
         a.Loop("Sitting_Idle_Loop", 0.5f);
         a.LookAtPlayer(3);
         a.Face(Expression::Joy, 0.4f, 6);
-        a.Say(Rng::Chance(0.5f) ? "come rest with me~" : "sit with me for a bit?");
+        a.Line("break.sit");
         pats = Rng::Chance(0.6f);
         Enter(Phase::Inviting, pats ? "patting the next seat" : "showing the next seat");
         break;

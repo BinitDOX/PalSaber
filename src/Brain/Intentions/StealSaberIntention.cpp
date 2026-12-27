@@ -199,7 +199,7 @@ class StealSaber : public Intention {
                        beside ? std::min(kPlayX, RadiusNow()) : 0.4f);
     approachSpot = spot;
     a.Face(Expression::Joy, friendly ? 0.8f : 0.5f, 0);
-    a.Say(friendly ? "ooh, can I?" : "hehe...");
+    a.Line(friendly ? "saber.take.ask" : "saber.sneak");
     step = friendly ? "coming for the offered saber" : "approaching the saber";
   }
 
@@ -221,7 +221,7 @@ class StealSaber : public Intention {
           }
       if (any) {
         HandOver::YouPlayIt();
-        a.Say("oh, here!");
+        a.Line("saber.back.oh");
         a.LookAtPlayer(2);
         pauseTook = !StillHolding();
       }
@@ -315,8 +315,8 @@ class StealSaber : public Intention {
         if (friendly) Drv::TakeOffer();
         if (beside)
           for (int s : sabers) ScoreGuard::SetSettling(s, true);
-        if (friendly) a.Say(Rng::Chance(0.5f) ? "thanks~" : "let's play!");
-        else a.Say(Rng::Chance(0.5f) ? "my turn!" : "lend me this~");
+        if (friendly) a.Line("saber.take.thanks");
+        else a.Line("saber.take");
         a.Feel().On(Feel::StoleSaber, {});
         GoToPlaySpot();
         return Status::Running;
@@ -369,7 +369,7 @@ class StealSaber : public Intention {
             return Stay(a, "kept until the menu");
           }
           ReleaseMine();
-          a.Say(Rng::Chance(0.5f) ? "here~" : "that was fun!");
+          a.Line("saber.back.fun");
           return Leave(a, "returned");
         }
         Drv::GiveBack(sabers[given]);
@@ -399,7 +399,7 @@ class StealSaber : public Intention {
           if (handBack) Drv::HandBack(s, std::clamp(left - 1.0f, 1.0f, 10.0f));
           else Drv::GiveBack(s, hold);
         }
-        if (handBack) a.Say(Rng::Chance(0.5f) ? "here~" : "your turn!");
+        if (handBack) a.Line("saber.back");
         Enter(Phase::GiveBack, "returning it");
         return Status::Running;
       }
@@ -413,11 +413,11 @@ class StealSaber : public Intention {
           }
           if (!handBack && TakenBack(a)) return Leave(a, "taken back");
           if (!away && t < (handBack ? 12.0f : 4.0f)) return Status::Running;
-          a.Say(Rng::Chance(0.5f) ? "that was fun!" : "here~ thank you!");
+          a.Line("saber.back.thanks");
           return Leave(a, "returned");
         }
         if (Drv::Thrown(s)) {
-          a.Say(Rng::Chance(0.5f) ? "catch!" : "here~");
+          a.Line("saber.back.throw");
           given++;
           if (given >= (int)sabers.size()) return Leave(a, "returned");
           wait = Rng::Range(0.8f, 1.4f);
@@ -553,7 +553,7 @@ class StealSaber : public Intention {
     SongShow::Happened(a, SongShow::Show::None, "saber given");
     a.Feel().On(Feel::StoleSaber, {});
     a.Face(Expression::Joy, 1, 2);
-    if (Rng::Chance(0.5f)) a.Say(Rng::Chance(0.5f) ? "let's play!" : "together~");
+    if (Rng::Chance(0.5f)) a.Line("saber.together");
     approachSpot = spot;
     if (off > 0.4f) {
       ScoreGuard::SetSettling(s, true);
@@ -616,7 +616,7 @@ class StealSaber : public Intention {
       }
     if (!any) return false;
     HandOver::YouPlayIt();
-    a.Say("oh, here!");
+    a.Line("saber.back.oh");
     a.LookAtPlayer(2);
     return !StillHolding();
   }
@@ -678,11 +678,10 @@ class StealSaber : public Intention {
     }
     bool big = sorryFor == Combo;
     sorryFor = Nothing, sorryRest = kSorryEvery;
-    Voice::Play(Voice::Sound::Sorry);
+    a.Line(big ? "saber.sorry.big" : "saber.sorry");
     a.Face(big || Rng::Chance(0.4f) ? Expression::Sad : Expression::Shy, 0.8f, big ? 2.0f : 1.5f);
     if (in >= 1) a.HeadTilt(big ? 12 : 8, 0, 0.8f);
     if (in > 1.5f) a.LookAtPlayer(0.8f);
-    a.Say(big ? "sorry!! your combo..." : "s-sorry!");
     glance = 1.2f;
   }
 
@@ -748,7 +747,7 @@ class StealSaber : public Intention {
     Drv::SetStyle(ExpertSkill(a), 0.85f + 0.3f * m.arousal);
     Drv::SetTrickMood(m.mischief, m.energy);
     a.Face(Expression::Joy, 1, 2);
-    a.Say(Rng::Chance(0.5f) ? "thanks~" : "let's play!");
+    a.Line("saber.take.thanks");
     a.Feel().On(Feel::StoleSaber, {});
     if (!OfferSettingsAllow() || !MapAllows(song) || song.length - song.time < 10) {
       Drv::GiveBack(s);
@@ -823,7 +822,7 @@ class StealSaber : public Intention {
 
   Status Bail(Actor& a, char const* why) {
     a.Face(Expression::Relaxed, 0.5f, 1.5f);
-    a.Say("...next time");
+    a.Line("saber.sneak.missed");
     return Leave(a, why);
   }
 

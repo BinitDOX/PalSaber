@@ -20,19 +20,18 @@ float Clock() { return UnityEngine::Time::get_realtimeSinceStartup(); }
 float YawFrom(V3 from, V3 to) { return std::atan2(to.x - from.x, to.z - from.z) * RAD; }
 
 char const* LineFor(std::string const& what) {
-  auto pick = [](char const* a, char const* b) { return Rng::Chance(0.5f) ? a : b; };
-  if (what == "the leaderboard") return pick("who's on top?", "ooh, scores");
-  if (what == "the results") return pick("how'd you do?", "let me see~");
-  if (what == "the song details") return pick("what's this one?", "hmm, this one?");
-  if (what == "the song list") return pick("so many songs...", "ooh...");
-  if (what == "the song pack") return "a new pack?";
-  if (what == "the player settings") return pick("what do these do?", "so many settings");
-  if (what == "the settings") return "ooh, settings";
-  if (what == "the campaign map") return "ooh, a map!";
-  if (what == "online play") return "online? with others?";
-  if (what == "a mod's menu") return pick("ooh, what's this?", "a mod?");
-  if (what == "the main menu") return "hmm~";
-  return "what's this?";
+  if (what == "the leaderboard") return "menu.leaderboard";
+  if (what == "the results") return "menu.results";
+  if (what == "the song details") return "menu.details";
+  if (what == "the song list") return "menu.songs";
+  if (what == "the song pack") return "menu.pack";
+  if (what == "the player settings") return "menu.player";
+  if (what == "the settings") return "menu.settings";
+  if (what == "the campaign map") return "menu.campaign";
+  if (what == "online play") return "menu.online";
+  if (what == "a mod's menu") return "menu.mod";
+  if (what == "the main menu") return "menu.main";
+  return "menu.what";
 }
 
 class ExploreMenu : public Intention {
@@ -67,7 +66,7 @@ class ExploreMenu : public Intention {
     std::string want;
     V3 head, fwd;
     if (a.Now().context != GameContext::Menu || !MenuUi::PlayerView(head, fwd) || !MenuUi::PickTarget(want, head, target)) {
-      a.Say("hm?");
+      a.Line("menu.hm");
       return Enter(Step::Finish, 0.3f);
     }
     a.LookAt(target.center, 1.5f);
@@ -93,13 +92,13 @@ class ExploreMenu : public Intention {
       V3 head, fwd;
       bool view = MenuUi::PlayerView(head, fwd);
       if (!MenuUi::StillShown(target) || MenuLaser::PointersTaken()) {
-        a.Say(MenuLaser::PointersTaken() || Rng::Chance(0.5f) ? "huh" : "oh, it's gone");
+        a.Line(MenuLaser::PointersTaken() || Rng::Chance(0.5f) ? "menu.gone" : "menu.gone.oh");
         a.Face(Expression::Relaxed, 0.4f, 1.2f);
         StartReturn(a, false);
         return Status::Running;
       }
       if (step_ == Step::Peek && view && MenuUi::Blocking(a.Position(), head, fwd)) {
-        a.Say("oops, sorry");
+        a.Line("menu.oops");
         a.LookAtPlayer(1);
         StartReturn(a, true);
         return Status::Running;
@@ -156,7 +155,7 @@ class ExploreMenu : public Intention {
     float yaw = 0;
     if (!MenuUi::PlayerView(head, fwd) || !MenuUi::StandSpot(target, head, fwd, a.Position(), spot, yaw)) {
       if (MenuUi::PlayerView(head, fwd) && MenuUi::Covering(a.Position(), head)) {
-        a.Say("oh, let me move");
+        a.Line("menu.move");
         return StartReturn(a, false);
       }
       lookOnly = true;
@@ -176,7 +175,7 @@ class ExploreMenu : public Intention {
     a.Face(target.fresh && target.firstTime ? Expression::Surprised : Rng::Chance(0.5f) ? Expression::Smug
                                                                                          : Expression::Relaxed,
            0.45f, peekFor + 0.5f);
-    if (Rng::Chance(0.6f)) a.Say(LineFor(target.what));
+    if (Rng::Chance(0.6f)) a.Line(LineFor(target.what));
     float shy = CurrentPersonality().shyness;
     pointAt = Rng::Chance((0.3f + 0.3f * m.arousal) * (1 - 0.6f * shy)) ? Rng::Range(1.5f, std::max(2.0f, peekFor - 3))
                                                                           : -1;
@@ -207,7 +206,7 @@ class ExploreMenu : public Intention {
     if (pointAt >= 0 && t >= pointAt && t < pointAt + pointFor) {
       if (!pointed) {
         pointed = true;
-        a.Say(Rng::Chance(0.5f) ? "ooh, this one?" : "look~");
+        a.Line("menu.point");
         a.Face(Expression::Joy, 0.6f, pointFor + 0.5f);
         glanceTimer = pointFor;
       }

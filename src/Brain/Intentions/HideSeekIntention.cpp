@@ -25,10 +25,6 @@ char wish = 0;
 
 float Now() { return UnityEngine::Time::get_realtimeSinceStartup(); }
 float YawTo(V3 from, V3 to) { return std::atan2(to.x - from.x, to.z - from.z) * RAD; }
-template <size_t N>
-char const* Pick(char const* const (&lines)[N]) {
-  return lines[Rng::RangeInt(0, (int)N - 1)];
-}
 bool Sofa(V3& at, Q& turn) {
   auto go = UnityEngine::GameObject::Find("PalSaberSofa");
   if (!go || !go->get_activeInHierarchy()) return false;
@@ -107,7 +103,7 @@ class HideSeekGame : public Intention {
         a.LookAt(add(head, mul(flat(fwd), 0.4f)), 0.3f);
         if (t > 1.4f && t - dt <= 1.4f) {
           a.Face(Expression::Joy, 1, 2.5f);
-          a.Say(Pick(kAfterScare));
+          a.Line("seek.scared");
         }
         return t > 2.6f ? Out(a, 2) : Status::Running;
       }
@@ -138,7 +134,6 @@ class HideSeekGame : public Intention {
   enum class Phase { Rise, Ask, Run, Hide, Sneak, Innocent, Scare, Found, Out, Done };
   static constexpr char const* kIds[] = {"hide-seek", "hide-seek", "hide-seek-run", "hide-seek-hiding", "hide-seek-sneak",
                                          "hide-seek-innocent", "hide-seek-boo", "hide-seek-found", "hide-seek", "hide-seek"};
-  static constexpr char const* kAfterScare[] = {"hehe, got you!", "haha, did you jump?", "ehehe~ gotcha"};
 
   void Go(Phase p, char const* what) { phase = p, t = 0, step = what; }
 
@@ -151,11 +146,10 @@ class HideSeekGame : public Intention {
     a.LookAtPlayer(3);
     a.Face(Expression::Joy, 0.7f, 2);
     a.HeadTilt(0, Rng::Chance(0.5f) ? 10.0f : -10.0f, 1.5f);
-    a.Say(Pick(kAsk));
+    a.Line("seek.ask");
     awayFor = 0;
     Go(Phase::Ask, "suggesting hide and seek");
   }
-  static constexpr char const* kAsk[] = {"hide and seek? hehe", "let's play hide and seek!", "hide and seek~? you count!"};
   Status TickAsk(Actor& a, V3 head, V3 fwd, V3 her, float dt) {
     a.LookAtPlayer(0.4f);
     auto answer = t > 0.6f ? nodShake.Update(fwd, sub(her, head), dt) : NodShake::Answer::None;
@@ -163,18 +157,17 @@ class HideSeekGame : public Intention {
     bool away = len(toHer) > 0.05f && len(look) > 0.05f && dot(norm(toHer), norm(look)) < std::cos(65.0f * DEG);
     awayFor = t > 0.8f && away ? awayFor + dt : 0;
     if (answer == NodShake::Answer::Yes || wish || awayFor > 1.2f) {
-      static char const* const lines[] = {"okay! no peeking~", "yay! close your eyes~", "hehe, find me!"};
-      a.Say(Pick(lines));
+      a.Line("seek.hide");
       return RunToHide(a);
     }
     if (answer == NodShake::Answer::No) {
       a.Face(Expression::Sad, 0.4f, 1.8f);
-      a.Say("aww... okay");
+      a.Line("seek.no");
       return Out(a, 1.5f);
     }
     if (t < 8) return Status::Running;
     if (Rng::Chance(0.3f + 0.5f * a.Feel().mischief)) {
-      a.Say("hehe, ready or not~");
+      a.Line("seek.ready");
       return RunToHide(a);
     }
     a.Face(Expression::Relaxed, 0.4f, 1.5f);
@@ -247,7 +240,7 @@ class HideSeekGame : public Intention {
       a.WalkTo(a.Position(), YawTo(a.Position(), flat(head)) + (innocentSide = Rng::Chance(0.5f) ? 1.0f : -1.0f) * 70);
       a.AnimSpeed(1);
       a.Face(Expression::Relaxed, 0.6f, 3);
-      a.Say(Rng::Chance(0.6f) ? "mmm~ hm hm~" : "hm~ hmm, nothing~");
+      a.Line("seek.hum");
       Go(Phase::Innocent, "acting innocent");
       return Status::Running;
     }
@@ -257,8 +250,7 @@ class HideSeekGame : public Intention {
     if (d > 0.8f) return Out(a, 1);
     a.AnimSpeed(1);
     a.WalkTo(a.Position(), YawTo(a.Position(), add(flat(head), mul(norm(flat(toMenu)), 1.0f))));
-    if (!Voice::Play(Voice::Sound::Boo)) Voice::Play(Voice::Sound::Gasp);
-    a.Say("boo!");
+    a.Line("seek.boo");
     a.Face(Expression::Joy, 1, 2);
     HandHaptics::Tap(0, true), HandHaptics::Tap(1, true);
     a.Feel().valence = clamp01(a.Feel().valence + 0.04f), a.Feel().affection = clamp01(a.Feel().affection + 0.004f);
@@ -267,8 +259,7 @@ class HideSeekGame : public Intention {
   }
 
   Status FoundMe(Actor& a) {
-    static char const* const lines[] = {"ehehe, found me~", "aww, you found me!", "hehe! how did you know?"};
-    a.Say(Pick(lines));
+    a.Line("seek.found");
     a.Face(Expression::Joy, 0.9f, 2.5f);
     a.Feel().valence = clamp01(a.Feel().valence + 0.03f);
     Go(Phase::Found, "found");
@@ -277,7 +268,7 @@ class HideSeekGame : public Intention {
   Status Bored(Actor& a) {
     a.AnimSpeed(1);
     a.Face(Expression::Angry, 0.3f, 2);
-    a.Say(Rng::Chance(0.5f) ? "mou... you forgot me" : "hmph. no fun");
+    a.Line("seek.forgot");
     return Out(a, 2);
   }
   Status Out(Actor& a, float seconds) {

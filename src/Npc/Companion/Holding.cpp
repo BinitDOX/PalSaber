@@ -199,11 +199,11 @@ void CompanionState::StartHolding(int controller, bool right) {
   pullFreeAt = Rng::Range(2.0f, 5.0f);
   if (grumpyHold) {
     Face(Expression::Angry, 0.6f, 2);
-    Say("mou...");
+    Line("hand.grumpy");
   } else {
     Face(Expression::Joy, 0.8f, 3);
     gaze.LookAtPlayer(1.5f);
-    Say(Rng::Chance(0.5f) ? "where are we going?" : "hehe");
+    Line("hand.take");
     mood.On(Feel::LedByHand, personality);
   }
 }
@@ -228,7 +228,7 @@ void CompanionState::StartSecond(int controller) {
   if (!grumpyHold) {
     Face(Expression::Joy, 0.7f, 2);
     gaze.LookAtPlayer(2);
-    if (Rng::Chance(0.4f)) Say(Rng::Chance(0.5f) ? "both hands? hehe" : "like dancing~");
+    if (Rng::Chance(0.4f)) Line("hand.both");
   }
 }
 
@@ -259,7 +259,7 @@ void CompanionState::StopHolding(bool pulledFree) {
   if (pulledFree) {
     mood.On(Feel::PulledFree, personality);
     Face(Expression::Angry, 0.9f, 2.5f);
-    Say("hmph!");
+    Line("hand.hmph");
     if (!hasResume) brain.ForceNext("wander");
   } else {
     mood.On(Feel::WalkedTogether, personality);
@@ -396,17 +396,17 @@ void CompanionState::OnPat(bool again) {
   if (mood.valence < 0.3f && r < 0.4f) {
     Face(Expression::Angry, 0.7f, 2);
     PatLook(2.5f);
-    Say("hmph");
+    Line("pat.hmph");
   } else if (Rng::Chance(persona.shyness)) {
     bool shy = Rng::Chance(0.7f);
     Face(shy ? Expression::Shy : Expression::Joy, shy ? 0.85f : 0.55f, 2.5f);
     if (!PlayingNow()) HeadTilt(14, 6, 1.6f);
-    Say("ehehe...");
+    Line("pat.shy");
   } else {
     if (r < 0.15f && face.Has(Expression::Wink)) Face(Expression::Wink, 1, 1.5f);
     else Face(Expression::Joy, 1, 2.5f);
     PatLook(2.5f);
-    Say(mood.valence < 0.3f ? "hmph" : "hehe");
+    Line(mood.valence < 0.3f ? "pat.grumpy" : "pat.happy");
   }
 }
 

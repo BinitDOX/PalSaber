@@ -115,7 +115,7 @@ int CompanionState::UpdateInvites(float dt, V3 playerHead, V3 playerFwd) {
       callLeft = 0;
       Nudge("a tap on the floor");
       HeadTilt(3, Rng::Chance(0.5f) ? 7.0f : -7.0f, 0.9f);
-      Say(Rng::Chance(0.5f) ? "coming~" : "next to you? hehe, okay~");
+      Line("come.beside");
       DropWalk();
       brain.ForceNext("sit-floor");
     } else {

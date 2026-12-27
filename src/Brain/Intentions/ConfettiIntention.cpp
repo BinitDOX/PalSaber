@@ -4,6 +4,7 @@
 #include "Brain/Intention.hpp"
 #include "Npc/Confetti.hpp"
 #include "Npc/HandProps.hpp"
+#include "Npc/HeadNo.hpp"
 #include "Npc/MenuHandles.hpp"
 #include "Npc/Photos.hpp"
 #include "Npc/Voice.hpp"
@@ -105,12 +106,11 @@ class Popper : public Intention {
           seen = dot(norm(fwd), toHer) > std::cos(kSeenCone * PI / 180) ? seen + dt : 0;
           if (!called && t > kCall && seen <= 0) {
             called = true;
-            Voice::Play(Voice::Sound::Giggle);
-            a.Say(Rng::Chance(0.5f) ? "hey~! look!" : "over here~!");
+            a.Line("popper.look");
           }
           if (seen >= kSeen || t > kShowLongest) {
             aiming = true, t = 0;
-            a.Say(Rng::Chance(0.5f) ? "ready~?" : "hehe, ready?");
+            a.Line("popper.ready");
           }
           break;
         }
@@ -123,8 +123,7 @@ class Popper : public Intention {
         if (t >= kAim) {
           Confetti::Pop(aim);
           popped = true;
-          Voice::Play(Voice::Sound::Yay);
-          a.Say(Rng::Chance(0.5f) ? "yay~!" : "hehe, got you~!");
+          a.Line("popper.liked");
           a.Face(Expression::Joy, 1, 3);
           if (photo && !calledAway) return StartGo(a), Status::Running;
           Enter(Phase::React);
@@ -174,9 +173,10 @@ class Popper : public Intention {
         if (!shot && t > 0.35f && Photos::CanTake() && !Photos::Shooting() && Photos::Shoot()) {
           shot = true, t = 0;
           a.Face(Expression::Joy, 0.8f, 2);
-          a.Say("got it~!");
+          a.Line("popper.phone.got");
         } else if (shot && t > 0.6f) {
-          a.Say(Rng::Chance(0.5f) ? "a selfie with the score?" : "your turn! together?");
+          a.Line("popper.phone.selfie");
+          headNo.Reset();
           Enter(Phase::Offer);
         } else if (!shot && t > 4) {
           StartIn(a);
@@ -189,6 +189,10 @@ class Popper : public Intention {
           pose = Rng::RangeInt(0, HandProps::kPoses - 1);
           a.Face(Expression::Joy, 1, 3);
           Enter(Phase::Lent);
+        } else if (SaidNo(a, dt)) {
+          a.Face(Expression::Relaxed, 0.5f, 2);
+          a.Line("five.left.next");
+          StartIn(a);
         } else if (t > 6) {
           StartIn(a);
         }
@@ -199,7 +203,7 @@ class Popper : public Intention {
         Q turn;
         if (Photos::HeldPose(at, turn)) HandProps::Pose(pose, at), a.LookAt(at, 0.3f);
         if (Photos::Holder() < 0) {
-          a.Say(Photos::Shots() > 0 ? "let me see~!" : "hehe");
+          a.Line(Photos::Shots() > 0 ? "popper.phone.see" : "popper.phone.none");
           StartIn(a);
         } else if (t > 25) {
           Photos::TakeBack();
@@ -238,15 +242,13 @@ class Popper : public Intention {
     a.LookAtPlayer(3);
     if (fc) {
       a.Face(Expression::Joy, 1, 4);
-      Voice::Play(Voice::Sound::FullCombo);
-      a.Say("full combo!!");
+      a.Line("popper.hers.fc");
       if (a.Now().posture == Posture::Seated) a.HeadTilt(-6, Rng::Chance(0.5f) ? 9.0f : -9.0f, 1.4f);
       else if (a.HasAnim("Groove_Bounce_Loop")) a.Loop("Groove_Bounce_Loop", 0.25f), danced = true;
     } else {
       a.Face(Expression::Joy, 0.6f, 3);
       a.HeadTilt(10, Rng::Chance(0.5f) ? 8.0f : -8.0f, 1.5f);
-      a.Say(Rng::Chance(0.5f) ? "cleared it~" : "hehe, I did it");
-      Voice::Play(Voice::Sound::Giggle);
+      a.Line("popper.hers.clear");
     }
     Enter(Phase::Celebrate);
   }
@@ -256,7 +258,7 @@ class Popper : public Intention {
     if (len(flat(sub(a.Position(), a.PlayerHead()))) > kFar && a.Now().posture == Posture::Standing) a.WalkNearPlayer();
     a.LookAtPlayer(6);
     a.Face(Expression::Joy, 1, 6);
-    a.Say(moment == Confetti::Moment::JointFC ? "we both full combo'd!! poppers out!" : "a tie! poppers out!");
+    a.Line(moment == Confetti::Moment::JointFC ? "popper.both.fc" : "popper.both.tie");
     count = -1, since = -1;
     Enter(Phase::Count);
   }
@@ -268,23 +270,20 @@ class Popper : public Intention {
     a.LookAtPlayer(2.5f);
     if (!atHer) {
       a.Face(Expression::Joy, 0.6f, 2);
-      a.Say("hehe, pretty~");
+      a.Line("popper.pretty");
       return;
     }
     if (last == Confetti::Moment::HerFC || moment == Confetti::Moment::JointFC || moment == Confetti::Moment::DuelTie) {
-      Voice::Play(Voice::Sound::Squeal);
+      a.Line("popper.squeal");
       a.Face(Expression::Joy, 1, 3);
-      a.Say(Rng::Chance(0.5f) ? "kyaa~! hahaha!" : "eek! hehe~!");
       a.HeadTilt(16, Rng::Chance(0.5f) ? 14.0f : -14.0f, 1.8f);
     } else if (last == Confetti::Moment::HerFail) {
-      Voice::Play(Voice::Sound::Laugh);
+      a.Line("popper.comfort");
       a.Face(Expression::Joy, 0.7f, 2.5f);
-      a.Say(Rng::Chance(0.5f) ? "pfft, for THAT? thanks..." : "hehe... okay, I feel better");
       a.Feel().valence = std::min(1.0f, a.Feel().valence + 0.15f);
     } else {
-      Voice::Play(Voice::Sound::ForMe);
+      a.Line("popper.forher");
       a.Face(Expression::Shy, 0.8f, 2.5f);
-      a.Say(Rng::Chance(0.5f) ? "f-for me?!" : "aww... for me?");
     }
     a.Feel().affection = std::min(1.0f, a.Feel().affection + 0.05f);
   }
@@ -306,7 +305,7 @@ class Popper : public Intention {
           if (danced) a.Loop("Idle_Loop", 0.4f), danced = false;
           a.LookAtPlayer(8);
           a.FaceMicro(MicroKind::BrowFlash);
-          if (fc) a.Say(Rng::Chance(0.5f) ? "well? well?" : "hehe~");
+          if (fc) a.Line("popper.well");
           Enter(Phase::Expect);
         }
         break;
@@ -325,13 +324,13 @@ class Popper : public Intention {
         int n = c < 0.8f ? -1 : c < 1.6f ? 3 : c < 2.4f ? 2 : c < 3.2f ? 1 : 0;
         if (n != count) {
           count = n;
-          if (n == 3) a.Say("3..."), Voice::Play(Voice::Sound::Countdown);
-          if (n == 2) a.Say("2...");
-          if (n == 1) a.Say("1...");
+          if (n == 3) a.Line("count.three"), Voice::Play(Voice::Sound::Countdown);
+          if (n == 2) a.Line("count.two");
+          if (n == 1) a.Line("count.one");
           if (n == 0) {
             Confetti::Pop(Aim(a), true);
             popped = true, popT = t;
-            a.Say("pop!");
+            a.Line("popper.pop");
           }
         }
         if (n >= 1 || (n == 0 && t - popT < 0.4f)) {
@@ -344,8 +343,7 @@ class Popper : public Intention {
           if (atHer) Voice::Play(Voice::Sound::Squeal);
         }
         if (popped && (gotYours ? t - popT > 1.5f : t - popT > 4.0f)) {
-          Voice::Play(moment == Confetti::Moment::JointFC ? Voice::Sound::WeDidIt : Voice::Sound::Laugh);
-          a.Say(moment == Confetti::Moment::JointFC ? "we did it!!" : "a tie! good game!");
+          a.Line(moment == Confetti::Moment::JointFC ? "popper.did.fc" : "popper.did.tie");
           Enter(Phase::Hit);
         }
         break;
@@ -355,6 +353,12 @@ class Popper : public Intention {
     return Status::Running;
   }
 
+  bool SaidNo(Actor& a, float dt) {
+    V3 head, fwd;
+    Photos::YourHead(head, fwd);
+    return headNo.Said(head, fwd, add(a.Position(), v3(0, 1.3f, 0)), dt);
+  }
+  HeadNo headNo;
   static V3 You() {
     V3 at, fwd;
     Photos::YourHead(at, fwd);
@@ -369,8 +373,7 @@ class Popper : public Intention {
     a.WalkStraightTo(spot, yaw, 1.6f);
     Photos::WarmUp(add(spot, v3(0, 1.35f, 0)));
     a.Face(Expression::Joy, 1, 2);
-    a.Say(Rng::Chance(0.5f) ? "wait, hold still~!" : "picture! picture!");
-    Voice::Play(Voice::Sound::Giggle);
+    a.Line("popper.phone.hold");
     Enter(Phase::Go);
   }
 
@@ -397,9 +400,7 @@ class Popper : public Intention {
     aiming = called = pointing = false, seen = 0;
     a.LookAtPlayer(kShowLongest + kAim + 1);
     a.Face(Expression::Joy, 0.8f, 2);
-    static char const* const yours[] = {"full combo~!", "you did it!", "ready? hehe", "perfect run!"};
-    static char const* const mine[] = {"I did it~!", "full combo! for you~", "hehe, perfect!"};
-    a.Say(hers ? mine[Rng::RangeInt(0, 2)] : yours[Rng::RangeInt(0, 3)]);
+    a.Line(hers ? "popper.fc.hers" : "popper.fc.yours");
   }
 
   int PickReaction(Actor& a) const {
@@ -421,19 +422,18 @@ class Popper : public Intention {
     switch (reaction) {
       case Bounce:
         a.Loop("Groove_Bounce_Loop", 0.25f), danced = true;
-        a.Say("yay yay~!");
+        a.Line("popper.yay");
         break;
       case Giggle:
         a.HeadTilt(12, Rng::Chance(0.5f) ? 10.0f : -10.0f, 1.5f);
-        a.Say("hehe~ surprise!");
-        Voice::Play(Voice::Sound::Giggle);
+        a.Line("popper.surprise");
         break;
       case Shout:
         a.Face(Expression::Surprised, 0.7f, 0.6f);
-        a.Say(hers ? "woohoo!" : "amazing!!");
+        a.Line(hers ? "popper.cheer.hers" : "popper.cheer.yours");
         break;
       case Watch:
-        a.Say("so pretty...");
+        a.Line("popper.sopretty");
         a.Face(Expression::Relaxed, 0.8f, 3);
         break;
     }

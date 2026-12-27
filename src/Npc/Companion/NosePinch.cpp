@@ -7,23 +7,6 @@ namespace PalSaber {
 namespace {
 namespace NP = NosePinch;
 
-struct Words {
-  char const* k[2][3][3];
-};
-constexpr Words kMuffled = {{{{"nn~!", "mmnh!", "nnngh~!"}, {"nn~!", "mmnh!", "nnngh~!"}, {"nngh!", "mmph!", "hnn!"}},
-                             {{"...really?", "...seriously?", "...okay."}, {"...really?", "...excuse me?", "...how mature."}, {"...really?", "...seriously?", "...okay."}}}};
-constexpr Words kFreed = {{{{"pwah! hey~!", "hey~!", "my nose~!"}, {"pwah! hey~!", "hey~!", "my nose~!"}, {"pwah! hey!", "hey, hey!", "whoa, my nose!"}},
-                           {{"okay. enough.", "hey.", "you done?"}, {"okay. enough.", "rude.", "are you done?"}, {"okay. enough.", "hey.", "you done?"}}}};
-constexpr Words kGiggle = {{{{"hehe~ my nose!", "ehehe... that tickles~", "hehe, hey~"}, {"hehe~ my nose!", "ehehe... that tickles~", "hehe, hey~"}, {"haha, my nose!", "haha, that tickles!", "hehe, hey!"}},
-                            {{"heh. cute.", "...happy now?", "very funny."}, {"heh. cute.", "...happy now?", "very funny."}, {"heh. cute.", "...happy now?", "very funny."}}}};
-constexpr Words kPout = {{{{"hmph, my nose...", "hmph. meanie~", "hmph, that was mine"}, {"mou~", "hmph, my nose...", "mou, meanie~"}, {"hmph, my nose...", "hmph. not fair!", "hmph, come on"}},
-                          {{"...why.", "was that necessary?", "tch."}, {"...why.", "was that necessary?", "hmph."}, {"...why.", "was that necessary?", "tch."}}}};
-constexpr Words kSulk = {{{{"enough~!", "no more~!", "off limits~!"}, {"enough~!", "no more~!", "off limits~!"}, {"enough!", "no more!", "off limits!"}},
-                          {{"enough.", "that's it. no more.", "off limits."}, {"enough.", "that's it. no more.", "off limits."}, {"enough.", "that's it. no more.", "off limits."}}}};
-constexpr Words kAgain = {{{{"mm~ again?", "one more~?", "hehe, again?"}, {"mm~ again?", "one more~?", "hehe, again?"}, {"hehe, again?", "one more?", "go on~"}},
-                           {{"...well?", "...go on.", "hm. again?"}, {"...well?", "...go on.", "hm. again?"}, {"...well?", "...go on.", "hm. again?"}}}};
-constexpr Words kBoop = {{{{"boop~!", "got yours~", "hehe, boop!"}, {"boop~!", "got yours~", "hehe, boop!"}, {"boop!", "got yours!", "haha, boop!"}},
-                          {{"boop.", "now we're even.", "got yours."}, {"boop.", "now we're even.", "got yours."}, {"boop.", "now we're even.", "got yours."}}}};
 void PlayOne(std::initializer_list<Voice::Sound> sounds) {
   for (auto s : sounds)
     if (Voice::Play(s)) return;
@@ -108,7 +91,7 @@ bool CompanionState::NoseHand(int i, bool found, bool faked, V3 grip, V3 along, 
     HeadTilt(-3, Rng::Chance(0.5f) ? 9.0f : -9.0f, 0.8f);
     ShakeHead(0.7f);
     FaceMicro(MicroKind::Frown, 1);
-    if (n.hint < 0) n.hint = 3, Say("nope~!");
+    if (n.hint < 0) n.hint = 3, Line("nose.no");
     return true;
   }
   if (n.pinch.Held()) return true;
@@ -216,8 +199,7 @@ void CompanionState::NoseCue(NP::Cue cue) {
   using S = Voice::Sound;
   auto& p = nose.pinch;
   bool dry = nose.who.manner == Characters::Manner::Dry;
-  auto say = [&](Words const& w, int& last) { Say(w.k[dry][(int)nose.who.style][p.Differ(last, 3)]); };
-  static int lastStart = -1, lastPuff = -1, lastFree = -1, lastGiggle = -1, lastPout = -1, lastSulk = -1, lastLean = -1, lastBoop = -1;
+  static int lastPuff = -1;
   switch (cue) {
     case C::Start:
       LookAtPlayer(5);
@@ -235,10 +217,10 @@ void CompanionState::NoseCue(NP::Cue cue) {
       else PlayOne({S::NosePinch, S::Effort, S::Hm});
       if (dry) {
         FacePart(FaceChannel::Brows, Expression::Disgusted, 0.8f, 3);
-        say(kMuffled, lastStart);
+        Line("nose.muffled");
       } else {
         Face(Expression::Scrunch, 1, 5);
-        say(kMuffled, lastStart);
+        Line("nose.muffled");
       }
       break;
     case C::Puff:
@@ -259,7 +241,7 @@ void CompanionState::NoseCue(NP::Cue cue) {
     case C::BreakFree: {
       PlayOne({S::NoseFree, S::Ouch, S::Gasp});
       Face(dry ? Expression::Angry : Expression::Scrunch, dry ? 0.6f : 1.0f, 0.8f);
-      say(kFreed, lastFree);
+      Line("nose.freed");
       V3 back = rot(gaze.BodyRotation(), v3(0, 0, -1)), at = self->get_position();
       V3 to = add(at, mul(norm(flat(back)), dry ? 0.14f : Rng::Range(0.18f, 0.27f)));
       if (motion.CurrentPosture() == Posture::Standing && !motion.Busy() && !FloorSit::Active() && SeatSpace::Clear(motion.Seats(), to) > SeatSpace::kStand)
@@ -269,20 +251,20 @@ void CompanionState::NoseCue(NP::Cue cue) {
     case C::Giggle:
       PlayOne({S::NoseGiggle, S::Giggle, S::Laugh});
       Face(dry ? Expression::Smug : Rng::Chance(CurrentPersonality().shyness) ? Expression::Shy : Expression::Joy, dry ? 0.8f : 0.9f, 3.2f);
-      say(kGiggle, lastGiggle);
+      Line("nose.giggle");
       LookAtPlayer(3);
       break;
     case C::Pout:
       PlayOne({S::Pout});
       Face(dry ? Expression::HalfLidded : Expression::Pout, dry ? 0.55f : 1.0f, 3);
-      say(kPout, lastPout);
+      Line("nose.pout");
       LookAtPlayer(2.5f);
       break;
     case C::Sulk: {
       PlayOne({S::NoseSulk, S::Pout, S::Ouch});
       Face(dry ? Expression::Angry : Expression::Pout, 1, 6);
       if (!dry) FacePart(FaceChannel::Brows, Expression::Angry, 1, 5);
-      say(kSulk, lastSulk);
+      Line("nose.sulk");
       mood.On(Feel::NoseEnough, personality);
       break;
     }
@@ -290,7 +272,7 @@ void CompanionState::NoseCue(NP::Cue cue) {
       LookAtPlayer(3);
       Face(Expression::Joy, 0.8f, 2.5f);
       CloseEyes(1.3f);
-      say(kAgain, lastLean);
+      Line("nose.again");
       PlayOne({S::Hm, S::Giggle});
       break;
     }
@@ -312,7 +294,7 @@ void CompanionState::NoseCue(NP::Cue cue) {
     case C::Boop: {
       PlayOne({S::Boop, S::Giggle, S::Laugh});
       Face(dry ? Expression::Smug : Expression::Joy, 1, 2.5f);
-      say(kBoop, lastBoop);
+      Line("nose.boop");
       HandHaptics::Tap(0, false), HandHaptics::Tap(1, false);
       break;
     }

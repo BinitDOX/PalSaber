@@ -13,6 +13,7 @@ struct Pick {
   std::string characteristic = "Standard";
   int difficulty = 0;
   std::string reason;
+  char const* line = "pick.this";
   bool wildcard = false;
   int plays = 0;
   float weight = 0;

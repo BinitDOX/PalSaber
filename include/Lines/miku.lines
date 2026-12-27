@@ -1,0 +1,140 @@
+R"LINES(
+[saber.no] any
+pout | nope, you play!
+pout | mou... not now
+[saber.ask.again] first=hm
+- | pleaaase?
+- | just a little?
+hm | hm~? please?
+[saber.ask.pout] any
+pout | mou... okay
+pout | hmph. later then
+
+[duel.lost.sulk] first=again>pout
+pout | hmph! again!
+pout | mou... one more!
+- | that doesn't count! again!
+
+[solo.spot.please]
+- | pleeease~?
+[solo.end.won] any
+- | ta-daa!
+joy | thank you, thank you~
+
+[score.close] first=lose
+pout | mou... so close
+[score.beat]
+- | hey, you beat my score!
+gasp | whoa, better than me!
+pout | mou... I'll win that back
+
+[five.left]
+pout | mou... left me hanging
+
+[catch.no.pout]
+pout | mou...
+[catch.hit.again] first=ouch
+pout | mou! softer!
+[catch.missed]
+gasp | ah-! so close
+gasp | oops!
+gasp | eek, too fast!
+
+[seek.scared]
+giggle | hehe, got you!
+laugh | haha, did you jump?
+giggle | ehehe~ gotcha
+[seek.found]
+giggle | ehehe, found me~
+sad | aww, you found me!
+giggle | hehe! how did you know?
+[seek.forgot] any
+pout | mou... you forgot me
+pout | hmph. no fun
+
+[react.bomb]
+gasp | eek
+[past.eep]
+gasp | eep!
+[behind.pouts]
+pout | mou! fine
+pout | hmph. behind you, then
+- | hey~! ...fine
+
+[phone.gone.liked]
+pout | mou... I liked it
+pout | hmph. gone
+sad | aww... okay
+[film.gone.liked]
+pout | mou... I liked that one
+pout | hmph. gone
+sad | aww... okay
+
+[popper.squeal] any first=squeal
+laugh | kyaa~! hahaha!
+giggle | eek! hehe~!
+
+[snack.sulk] any
+pout | hmph!
+pout | mou~
+
+[tired.still]
+giggle | hehe~ still no!
+pout | mou~ I said not now~
+pout | nope~ not yet, silly!
+hm | hmm... still no~
+[body.sneezed]
+excuseme | excuse me~
+excuseme | ah... excuse me~
+excuseme | ehehe... excuse me~
+
+[meet.hello] any
+hello1! | ah, hello~!
+hello2! | oh! hi there~
+[meet.name] any
+hello3! | I'm {name}. nice to meet you!
+hello4! | hehe, I'm {name}~ nice to meet you!
+[meet.five] any
+- | high five?
+- | up here~ high five?
+[meet.five.yes] any
+five! | yay~!
+five! | hehe, yay!
+[meet.aftersong]
+hello3! | oh, right! I'm {name}. nice to meet you~
+[meet.short]
+hello4! | hi hi! I'm {name}. nice to meet you~
+
+[come.no.pout]
+pout | mou...
+[stare.shy]
+shy | d-don't stare...
+giggle | ehehe...
+- | ...
+[stare.awkward]
+giggle | ehehe...
+- | ...
+gasp | w-what?
+[hand.grumpy]
+pout | mou...
+[pat.shy]
+giggle | ehehe...
+[pat.more] any
+giggle | ehehe~ more...
+hum | mmm~
+[nose.pout]
+pout | mou~
+pout | hmph, my nose...
+pout | mou, meanie~
+[nose.muffled]
+- | nn~!
+- | mmnh!
+- | nnngh~!
+[nose.giggle]
+giggle | hehe~ my nose!
+giggle | ehehe... that tickles~
+giggle | hehe, hey~
+
+[holiday.birthday]
+herbirthday | ehehe... it's my birthday today~
+)LINES"

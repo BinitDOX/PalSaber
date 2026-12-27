@@ -321,7 +321,7 @@ void Singing::Update(Actor& a, float dt) {
       a.Face(Expression::Joy, 0.9f, 2.5f);
       a.FaceMicro(MicroKind::BrowFlash, 1);
       a.LookAtPlayer(2.5f);
-      a.Say("I know this one!");
+      a.Line("sing.know");
     }
   }
   if (!plan.wants || plan.hums || plan.gaveUp) return;

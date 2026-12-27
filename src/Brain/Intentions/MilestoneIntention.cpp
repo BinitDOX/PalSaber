@@ -46,7 +46,7 @@ class MilestoneIntention : public Intention {
     if (t > 0.7f && !said) {
       said = true;
       Milestones::Celebrated(*m);
-      a.SayVoiced(m->line, m->line);
+      a.Line(m->line, m->vars);
       a.Face(Expression::Joy, 1.0f, 3.2f);
       if (stands && a.HasAnim("Cheer_Fist") && (m->big || Rng::Chance(0.6f))) a.Once("Cheer_Fist", 0.2f);
     }

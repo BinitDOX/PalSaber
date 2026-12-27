@@ -6,7 +6,9 @@
 #include "Core/Song.hpp"
 #include "Npc/HandOver.hpp"
 #include "Brain/SongEndHandBack.hpp"
+#include "Npc/HeadNo.hpp"
 #include "Npc/HighFive.hpp"
+#include "Npc/Photos.hpp"
 #include "Npc/Confetti.hpp"
 #include "Npc/Rivalry.hpp"
 #include "Npc/SaberControl.hpp"
@@ -22,9 +24,6 @@ namespace Drv = SaberPlayDriver;
 
 constexpr float kHandReach = 1.15f;
 constexpr float kDistance = 0.85f;
-
-template <size_t N>
-char const* Pick(char const* const (&lines)[N]) { return lines[Rng::RangeInt(0, (int)N - 1)]; }
 
 class HighFiveIntention : public Intention {
  public:
@@ -136,17 +135,12 @@ class HighFiveIntention : public Intention {
         if (inMap) wait = std::min(wait, HighFive::SongTimeLeft());
         a.Face(Expression::Joy, 0.9f, wait + 1);
         a.LookAtPlayer(wait + 1);
-        static char const* const together[] = {"we did it! high five!", "high five, partner!", "up here~!"};
-        static char const* const clear[] = {"high five!", "up top!", "nice one! high five?"};
-        static char const* const answer[] = {"high five!", "yay, high five!", "up here~!"};
-        static char const* const even[] = {"a draw! high five!", "even! up top~"};
-        static char const* const after[] = {"good game! high five!", "up here, partner~!"};
-        static char const* const tens[] = {"high ten!", "both hands! high ten~!", "high ten, come on!"};
-        if (both && !asked && Confetti::JointNow()) a.Say("we did it! high ten!");
-        else if (both) a.Say(Pick(tens));
-        else if (compared) a.Say(scores.outcome == Rivalry::Outcome::Draw ? Pick(even) : Pick(after));
-        else a.Say(asked ? (shy ? "h-high five..." : Pick(answer)) : HighFive::PlayedTogether() && !debug ? Pick(together) : Pick(clear));
+        if (both && !asked && Confetti::JointNow()) a.Line("five.ask.bothfc");
+        else if (both) a.Line("five.ask.ten");
+        else if (compared) a.Line(scores.outcome == Rivalry::Outcome::Draw ? "five.ask.even" : "five.ask.scores");
+        else a.Line(asked ? shy ? "five.answer.shy" : "five.answer" : HighFive::PlayedTogether() && !debug ? "five.ask.together" : "five.ask");
         phase = Phase::Pose;
+        headNo.Reset();
         t = 0;
         nudged = false;
         step = "waiting for the high five";
@@ -164,6 +158,13 @@ class HighFiveIntention : public Intention {
           nudged = true;
           a.FaceMicro(MicroKind::BrowFlash);
           a.HeadTilt(0, Rng::Chance(0.5f) ? 9.0f : -9.0f, 1.5f);
+        }
+        if (!inMap && !HighFive::Deciding() && SaidNo(a, dt)) {
+          HighFive::Lower(1.3f);
+          a.Face(Expression::Relaxed, 0.5f, 2);
+          a.Line("five.left.next");
+          After("no high five", 1.6f);
+          return Status::Running;
         }
         if (t >= wait && !HighFive::Deciding()) Ignored(a);
         return Status::Running;
@@ -208,7 +209,7 @@ class HighFiveIntention : public Intention {
     Rivalry::ShowCard(scores, a.PlayerHead(), a.Position());
     a.LookAt(Rivalry::CardPosition(), 1.1f);
     a.Face(Expression::Relaxed, 0.5f, 1.5f);
-    a.Say("so, how did we do?");
+    a.Line("score.how");
     phase = Phase::Compare;
     t = 0;
     step = "comparing scores";
@@ -220,28 +221,26 @@ class HighFiveIntention : public Intention {
     if (scores.outcome == Rivalry::Outcome::Draw) {
       a.Face(Expression::Joy, 1, 3);
       a.FaceMicro(MicroKind::BrowFlash, 1.0f);
-      a.Say("yay, a draw!");
+      a.Line("score.even");
       step = "draw";
     } else if (scores.outcome == Rivalry::Outcome::Her) {
-      Voice::Play(Voice::Sound::Win);
+      a.Line("score.hers");
       m.On(Feel::HighFiveOffered, CurrentPersonality().mood);
       a.Face(Rng::Chance(0.4f) ? Expression::Joy : Expression::Smug, 0.9f, 3);
       if (a.Now().posture == Posture::Standing && a.HasAnim("Yes") && Rng::Chance(0.5f)) a.Once("Yes", 0.2f);
       else a.HeadTilt(-6, Rng::Chance(0.5f) ? 9.0f : -9.0f, 1.8f);
-      a.Say("hehe, I win~!");
       step = "won";
     } else {
-      Voice::Play(Voice::Sound::Lose);
       if (Rng::Chance(std::clamp(0.25f + 0.5f * m.mischief + 0.6f * (0.5f - m.valence), 0.1f, 0.8f))) {
+        a.Line("score.close");
         a.Face(Expression::Angry, 0.45f, 1.8f);
         a.LookAt(add(a.Position(), v3(0, 0.9f, 2)), 1.3f);
-        a.Say("mou... so close");
         step = "sulking";
       } else {
+        a.Line("score.yours");
         a.Face(Expression::Surprised, 0.5f, 0.9f);
         a.FaceMicro(MicroKind::BrowFlash, 1.0f);
         a.HeadTilt(6, 0, 1.2f);
-        a.Say("whoa, you're good!");
         step = "impressed";
       }
     }
@@ -283,7 +282,7 @@ class HighFiveIntention : public Intention {
     shy = Rng::Chance(0.1f + 0.35f * CurrentPersonality().shyness);
     a.LookAtPlayer(2.5f);
     a.Face(shy ? Expression::Shy : Expression::Joy, 0.85f, 2.5f);
-    if (!shy && Rng::Chance(0.35f * m.mischief)) a.Say("hehe, ready~?");
+    if (!shy && Rng::Chance(0.35f * m.mischief)) a.Line("five.ready");
     float d = Distance(a);
     if (d < kHandReach && d > 0.35f && a.FacesPlayer()) {
       phase = Phase::Ready;
@@ -306,13 +305,19 @@ class HighFiveIntention : public Intention {
     step = "answering a high five";
     return true;
   }
+  bool SaidNo(Actor& a, float dt) {
+    V3 head, fwd;
+    Photos::YourHead(head, fwd);
+    return headNo.Said(head, fwd, add(a.Position(), v3(0, 1.3f, 0)), dt);
+  }
+  HeadNo headNo;
   void NeverMind(Actor& a) {
     if (a.Moving() && a.Now().posture != Posture::Seated) StopHere(a);
     a.LookAtPlayer(2);
     a.HeadTilt(0, Rng::Chance(0.5f) ? 11.0f : -11.0f, 1.4f);
     bool teased = Rng::Chance(0.5f);
     a.Face(teased ? Expression::Smug : Expression::Relaxed, 0.6f, 1.8f);
-    a.Say(teased ? "hey, no fair~" : "oh? never mind~");
+    a.Line(teased ? "five.away.tease" : "five.away");
     After("not completed", 1.6f);
   }
 
@@ -324,9 +329,7 @@ class HighFiveIntention : public Intention {
       a.Face(Expression::Joy, 1, 3.5f);
       a.FaceMicro(MicroKind::BrowFlash, 1.0f);
       a.LookAtPlayer(3.5f);
-      static char const* const tens[] = {"HIGH TEN!!", "yeah! high ten!", "both hands! haha!"};
-      Voice::Play(Voice::Sound::Five);
-      a.Say(Pick(tens));
+      a.Line("five.ten");
       a.HeadTilt(-10, 0, 0.8f);
       more = true, slapped = std::max(0.6f, strength);
       return After("high ten", 2.8f);
@@ -336,10 +339,7 @@ class HighFiveIntention : public Intention {
     a.Face(Expression::Joy, 1, 2.5f);
     a.FaceMicro(MicroKind::BrowFlash, 1.0f);
     a.LookAtPlayer(2.5f);
-    static char const* const light[] = {"yay~", "hehe!", "nice!"};
-    static char const* const hard[] = {"YEAH!!", "whoa, strong! hehe", "that's what I'm talking about!"};
-    Voice::Play(Voice::Sound::Five);
-    a.Say(strength > 0.55f ? Pick(hard) : Pick(light));
+    a.Line(strength > 0.55f ? "five.hard" : "five.light");
     more = Rng::Chance(0.3f + 0.4f * strength + 0.3f * a.Feel().arousal), slapped = strength;
     After("high five", 2.0f);
   }
@@ -349,9 +349,7 @@ class HighFiveIntention : public Intention {
     a.Once("Yes", 0.2f);
     a.Face(Expression::Joy, 0.8f, 2.6f);
     a.LookAtPlayer(2.6f);
-    static char const* const together[] = {"we did great!", "nice one, partner!"};
-    static char const* const clear[] = {"nice one!", "good job~!", "that was great!"};
-    a.Say(HighFive::PlayedTogether() ? Pick(together) : Pick(clear));
+    a.Line(HighFive::PlayedTogether() ? "five.after.together" : "five.after");
     more = false;
     After("a thumbs up", 2.4f);
     return Status::Running;
@@ -387,7 +385,7 @@ class HighFiveIntention : public Intention {
       case Ouch:
         a.Face(Expression::Surprised, 0.4f, 0.5f);
         a.HeadTilt(5, Rng::Chance(0.5f) ? 7.0f : -7.0f, 1.0f);
-        a.Say("ow ow~ hehe");
+        a.Line("five.ow");
         return 1.4f;
       case Pat: {
         float stand = a.PrepareHeadPat();
@@ -412,22 +410,22 @@ class HighFiveIntention : public Intention {
     if (r < self) {
       HighFive::SelfFive();
       a.Face(Expression::Smug, 0.7f, 2.5f);
-      a.Say("fine, I'll do it myself~");
+      a.Line("five.left.self");
       return After("high-fives itself", 2.2f);
     }
     HighFive::Lower(1.3f);
     if (r < self + pout) {
       a.Face(Expression::Angry, 0.45f, 2);
       a.LookAt(add(a.Position(), v3(0, 0.9f, 2)), 1.2f);
-      a.Say("mou... left me hanging");
+      a.Line("five.left");
     } else if (r < self + pout + shrug) {
       a.Once("Shrug", 0.3f);
       a.Face(Expression::Relaxed, 0.5f, 2);
-      a.Say("next time, then~");
+      a.Line("five.left.next");
     } else {
       a.Face(Expression::Shy, 0.8f, 2);
       a.HeadTilt(8, 0, 1.2f);
-      a.Say("...ahem");
+      a.Line("five.left.ahem");
     }
     After("not completed", 2.2f);
   }

@@ -81,7 +81,7 @@ class NextSong : public Intention {
       right = to.x * std::cos(yaw) - to.z * std::sin(yaw) >= 0;
       a.LookAt(target, kAimFor);
       a.Face(Expression::Joy, 0.7f, kShowFor);
-      a.Say("next song!");
+      a.Line("song.next");
       MenuLaser::SetLaser(true);
       step = "pointing at the next song";
     }

@@ -22,8 +22,6 @@ float Envelope(float t, float length, float in, float out) {
 }
 float Sign(float v) { return v < 0 ? -1.0f : 1.0f; }
 
-template <size_t N>
-char const* Pick(char const* const (&lines)[N]) { return lines[Rng::RangeInt(0, (int)N - 1)]; }
 }
 
 const char* ToString(StareReactor::Kind k) {
@@ -104,7 +102,7 @@ void StareReactor::Start(Actor& a, Gaze& gaze, class Face& face, Body* body, Kin
       a.LookAtPlayer(length + 0.3f);
       a.HeadTilt(Rng::Range(-3.0f, 3.0f), side * Rng::Range(14.0f, 20.0f), length * 0.75f);
       a.Face(m.valence > 0.55f ? Expression::Joy : Expression::Relaxed, 0.3f, length);
-      if (Rng::Chance(0.35f)) a.Say("hm?");
+      if (Rng::Chance(0.35f)) a.Line("stare.hm");
       break;
     }
     case Kind::What: {
@@ -123,16 +121,13 @@ void StareReactor::Start(Actor& a, Gaze& gaze, class Face& face, Body* body, Kin
       if (grumpy) {
         a.Face(Expression::HalfLidded, 0.6f, length);
         a.FacePart(FaceChannel::Brows, Expression::Angry, 0.5f, length);
-        a.Say("what.");
+        a.Line("stare.what");
       } else {
         a.Face(closer ? Expression::Joy : Expression::Surprised, closer ? 0.3f : 0.45f, length);
         a.FacePart(FaceChannel::Brows, Expression::Surprised, 1, length * 0.9f);
         a.FaceMicro(MicroKind::BrowFlash, 1);
-        static char const* const lines[] = {"hm?", "hm? what is it?", "what?"};
-        static char const* const closerLines[] = {"hmm? something on my face?", "hm~? what is it?"};
-        a.Say(closer ? Pick(closerLines) : Pick(lines));
+        a.Line(closer ? "stare.ask.close" : "stare.ask");
       }
-      Voice::Play(Voice::Sound::Hm);
       break;
     }
     case Kind::Shy: {
@@ -155,9 +150,7 @@ void StareReactor::Start(Actor& a, Gaze& gaze, class Face& face, Body* body, Kin
         turning = true;
         turnDeg = side * Rng::Range(18.0f, 28.0f);
       }
-      static char const* const shyLines[] = {"d-don't stare...", "ehehe...", "..."};
-      static char const* const lines[] = {"ehehe...", "...", "w-what?"};
-      a.Say(persona.shyness > 0.5f ? Pick(shyLines) : Pick(lines));
+      a.Line(persona.shyness > 0.5f ? "stare.shy" : "stare.awkward");
       m.On(Feel::StaredAt, persona.mood);
       break;
     }
@@ -174,8 +167,7 @@ void StareReactor::Start(Actor& a, Gaze& gaze, class Face& face, Body* body, Kin
         handFrom = 0.3f;
         handTo = std::min(length, 1.9f);
       }
-      static char const* const lines[] = {"hehe~", "staring contest?", "what~?"};
-      a.Say(Pick(lines));
+      a.Line("stare.contest");
       m.On(Feel::StareGame, persona.mood);
       break;
     }

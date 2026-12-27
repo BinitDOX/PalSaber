@@ -112,7 +112,7 @@ class PhotoWallVisit : public Intention {
         bool other = whose == PhotoWho::Whose::Other || whose == PhotoWho::Whose::OtherWithYou;
         special = other && Rng::Chance(PhotoWho::kChance);
         dry = Characters::For(now).manner == Characters::Manner::Dry;
-        line = PhotoWho::Line(tag, now, Content::Characters(), special, Rng::RangeInt(0, 99));
+        line = PhotoWho::Line(tag, now, Content::Characters(), special);
         V3 side = v3(facing.z, 0, -facing.x);
         float s = dot(sub(flat(a.PlayerHead()), flat(middle)), side) >= 0 ? 1.0f : -1.0f;
         V3 showAt = add(flat(middle), add(mul(facing, kShowOut), mul(side, kShowSide * s)));
@@ -166,13 +166,13 @@ class PhotoWallVisit : public Intention {
     phase = Phase::Point, t = 0, step = whose == PhotoWho::Whose::Ours ? "a shared photo" : "showing a photo";
     PhotoWall::Point(pick, 3.2f);
     a.LookAtPlayer(1.2f);
-    line.sound != PhotoWho::S::Count ? a.SayWithSound(line.text, (int)line.sound) : a.Say(line.text);
+    a.Line(line.key, {{"name", line.name}});
     return Status::Running;
   }
   Status StartPoint(Actor& a) {
     phase = Phase::Point, t = 0, step = "pointing at the other photo";
     PhotoWall::Point(pick, 3.6f);
-    line.sound != PhotoWho::S::Count ? a.SayWithSound(line.text, (int)line.sound) : a.Say(line.text);
+    a.Line(line.key, {{"name", line.name}});
     return Status::Running;
   }
   Status TickSpecialPoint(Actor& a, float dt) {

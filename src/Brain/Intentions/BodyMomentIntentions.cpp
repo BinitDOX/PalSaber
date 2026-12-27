@@ -61,9 +61,7 @@ class Sneeze : public Intention {
     if (t >= end && !said) {
       said = true;
       bool looking = a.Now().sinceLookedAt < 2;
-      static char const* const kLines[] = {"excuse me~", "ah... excuse me~", "ehehe... excuse me~"};
-      std::string line = kLines[Rng::RangeInt(0, 2)];
-      a.SayVoiced(line, line);
+      a.Line("body.sneezed");
       a.LookAtPlayer(looking ? 2.5f : 0.8f);
       a.Face(Expression::Shy, looking ? 0.7f : 0.45f, 2.2f);
       if (looking) a.FacePart(FaceChannel::Mouth, Expression::Joy, 0.6f, 2), a.HeadTilt(6, Rng::Jitter(6), 1.4f);
@@ -108,7 +106,7 @@ class Hiccups : public Intention {
     float holdFor = 7;
     if (!held) {
       held = true;
-      a.Say("hold my breath...");
+      a.Line("body.breath");
       a.CloseEyes(holdFor);
       a.Face(Expression::Pout, 0.45f, holdFor);
       sneakAt = Rng::Chance(0.35f) ? holdAt + Rng::Range(2.5f, 4.5f) : -1;
@@ -116,13 +114,13 @@ class Hiccups : public Intention {
     if (t < holdAt + holdFor) {
       a.HeadTilt(-7, 0, 0.2f);
       a.Lips(0, 0);
-      if (sneakAt > 0 && t >= sneakAt && !sneaked) sneaked = true, Hic(a), a.Say("hic! ...aww");
+      if (sneakAt > 0 && t >= sneakAt && !sneaked) sneaked = true, Hic(a), a.Line("body.hic.sneak");
       return Status::Running;
     }
     if (!done) {
       done = true;
       a.HeadTilt(0, 0, 0);
-      a.SayVoiced("...they stopped! hehe~", "...they stopped! hehe~");
+      a.Line("body.stopped");
       a.Face(Expression::Joy, 0.75f, 2.2f);
     }
     return t < holdAt + holdFor + 2.2f ? Status::Running : Status::Done;
@@ -137,8 +135,7 @@ class Hiccups : public Intention {
   void Hic(Actor& a) {
     n++;
     a.Jolt(7, 3.5f);
-    Voice::Play(Voice::Sound::Hiccup);
-    a.Say(n == 2 ? "hic! ...ehehe" : "hic!");
+    a.Line(n == 2 ? "body.hic.second" : "body.hic");
     a.FaceMicro(MicroKind::BrowFlash, 0.8f);
     a.Face(Expression::Shy, 0.4f, 1.8f);
   }

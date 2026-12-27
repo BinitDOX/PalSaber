@@ -101,19 +101,19 @@ class Console : public Intention {
         switch (style) {
           case Style::Pat:
             a.PatPlayerHead(2.6f);
-            a.Say("there there");
+            a.Line("failed.there");
             break;
           case Style::Nod:
             a.Once("Yes", 0.2f);
-            a.Say(Rng::Chance(0.5f) ? "you'll get it!" : "almost had it!");
+            a.Line("failed.kind");
             break;
           case Style::Shrug:
             a.Once("Shrug", 0.25f);
-            a.Say(Rng::Chance(0.5f) ? "that one's tough~" : "eh, happens");
+            a.Line("failed.shrug");
             break;
           default:
             a.HeadTilt(4, Rng::Chance(0.5f) ? 9.0f : -9.0f, 2.5f);
-            a.Say("...");
+            a.Line("failed.quiet");
             break;
         }
         phase = 2;
@@ -130,7 +130,7 @@ class Console : public Intention {
         }
         if (at(6.4f) && (secondPat || Rng::Chance(0.35f))) {
           if (secondPat) a.PatPlayerHead(1.8f);
-          a.Say(Rng::Chance(0.5f) ? "you'll get it next time" : "one more try?");
+          a.Line("failed.next");
         }
         if (at(8.0f)) a.Face(Expression::Joy, 0.5f, 2);
         return t < lingerUntil ? Status::Running : Status::Done;
@@ -207,7 +207,7 @@ class Celebrate : public Intention {
     }
     a.Face(Expression::Joy, 1, 0);
     if (Rng::Chance(0.5f)) a.FaceMicro(MicroKind::BrowFlash);
-    a.Say(Rng::Chance(0.5f) ? "you did it!" : "yay!");
+    a.Line("cleared.cheer");
     step = "celebrating";
   }
   Status Tick(Actor&, float dt) override { return (timer -= dt) > 0 ? Status::Running : Status::Done; }

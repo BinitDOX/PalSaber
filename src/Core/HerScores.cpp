@@ -249,22 +249,16 @@ bool ForThisSong(Entry& out) {
   return e;
 }
 
-std::string Remark() {
+char const* Remark() {
   Entry e;
   auto s = Song::Current();
-  if (ScoreGuard::RunInterfered() || s.multiplayer || s.replay || !ForThisSong(e) || e.passes == 0) return "";
+  if (ScoreGuard::RunInterfered() || s.multiplayer || s.replay || !ForThisSong(e) || e.passes == 0) return nullptr;
   int most = MetaCore::Stats::GetSongMaxScore();
-  if (most <= 0 || s.cuts + s.misses < 0.9f * (float)MetaCore::Stats::GetSongNotes(MetaCore::Stats::BothSabers)) return "";
+  if (most <= 0 || s.cuts + s.misses < 0.9f * (float)MetaCore::Stats::GetSongNotes(MetaCore::Stats::BothSabers)) return nullptr;
   float you = 100.0f * (float)MetaCore::Stats::GetScore(MetaCore::Stats::BothSabers) / (float)most, her = e.Percent();
-  static int last = -1;
-  auto pick = [&](std::initializer_list<char const*> lines) {
-    int i = Rng::RangeInt(0, (int)lines.size() - 1);
-    if (i == last) i = (i + 1) % (int)lines.size();
-    return std::string(lines.begin()[last = i]);
-  };
-  if (you > her) return Rng::Chance(0.75f) ? pick({"hey, you beat my score!", "whoa, better than me!", "mou... I'll win that back"}) : "";
-  if (her - you < 1.5f) return Rng::Chance(0.7f) ? pick({"nice! so close to mine", "whoa, almost my score!", "hehe, still mine~"}) : "";
-  return Rng::Chance(0.25f) ? pick({"hehe, mine's still up there~", "nice! I'm still ahead~"}) : "";
+  if (you > her) return Rng::Chance(0.75f) ? "score.beat" : nullptr;
+  if (her - you < 1.5f) return Rng::Chance(0.7f) ? "score.nearly" : nullptr;
+  return Rng::Chance(0.25f) ? "score.ahead" : nullptr;
 }
 
 void Update(float dt) {

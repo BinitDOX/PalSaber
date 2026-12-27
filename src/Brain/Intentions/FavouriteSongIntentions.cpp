@@ -16,8 +16,6 @@ namespace PalSaber {
 namespace {
 using namespace M;
 
-constexpr char const* kOurSong[] = {"ooh, our song!", "ooh, our song! hehe", "ooh! our song!"};
-
 class OurSong : public Intention {
  public:
   char const* Id() const override { return "our-song"; }
@@ -42,7 +40,7 @@ class OurSong : public Intention {
     if (t > 0.35f && !looked) looked = true, a.LookAtPlayer(1.6f), a.Face(Expression::Joy, 0.95f, 2.2f);
     if (t > 0.5f && !said) {
       said = true;
-      a.Say(kOurSong[Rng::RangeInt(0, 2)]);
+      a.Line("song.ours");
       if (stands && a.HasAnim("Cheer_Fist") && Rng::Chance(0.7f)) a.Once("Cheer_Fist", 0.2f);
     }
     if (!stands && t > 0.5f && t < 1.6f) a.HeadTilt(-6 * std::sin((t - 0.5f) * 9), 0, 0.15f);
@@ -88,10 +86,7 @@ class HumFavourite : public Intention {
     rate = Favourites::SwayRate(bpm);
     a.Face(Rng::Chance(0.6f) ? Expression::Relaxed : Expression::Joy, 0.55f, length);
     if (Rng::Chance(0.45f)) a.CloseEyes(Rng::Range(1.2f, 2.2f));
-    std::string line = "hm~ hmm~ \xE2\x99\xAA " + name;
-    Voice::Sound s;
-    if (name.empty() || !Voice::ForLine(line, s) || s != Voice::Sound::Hum) line = "hm~ hmm~ \xE2\x99\xAA";
-    a.Say(line);
+    a.Line(name.empty() ? "song.hum.none" : "song.hum", {{"song", name}});
     step = name.empty() ? "humming" : "humming " + name;
     Journal::Event("hum", {Journal::F("name", name)});
   }

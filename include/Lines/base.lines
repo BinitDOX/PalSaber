@@ -1,0 +1,1519 @@
+R"LINES(
+[saber.caught] any
+joy | my turn!
+joy | thanks~ let's play!
+[saber.yes] any
+yay | yay, next song!
+- | okay, I'll play!
+[saber.yes.paused]
+joy | okay, hand it over!
+[saber.no] any
+pout | nope, you play!
+pout | hmm, not now
+[saber.no.nearlyover]
+- | it's almost over~ you finish it!
+[saber.never.scores]
+- | I can't~ "No score upload if they helped" is off!
+[saber.never.campaign]
+- | not in a campaign mission, sorry~
+[saber.never.triicksaber]
+- | your TriickSaber won't share its sabers~
+[saber.never]
+- | sorry, I can't...
+[saber.keep]
+- | keep it till the song starts~
+[saber.pickfirst]
+- | here, give it to me when you've picked one~
+[saber.tookback] any
+- | oh, okay~
+- | you play then!
+[saber.ask] first=hm
+- | can I play too~?
+hm | hm? can I?
+- | may I...?
+- | one saber for me?
+[saber.ask.again] first=hm
+- | please?
+- | just a little?
+hm | hm~? please?
+[saber.ask.got] any
+yay | really? yay!
+joy | thank you!
+[saber.ask.pout] any
+pout | oh... okay
+pout | hmph. later then
+[saber.ask.fine] any
+sad | ...next time!
+- | okay, you play~
+[saber.back.end] any
+- | here~ thanks for lending it!
+- | your saber~ that was fun!
+[saber.back.oh]
+- | oh, here!
+[saber.take.thanks] any
+joy | thanks~
+joy | let's play!
+[saber.take] any
+joy | my turn!
+- | lend me this~
+[saber.back.fun] any
+- | here~
+- | that was fun!
+[saber.back] any
+- | here~
+- | your turn!
+[saber.back.thanks] any
+- | that was fun!
+- | here~ thank you!
+[saber.back.throw] any
+- | catch!
+- | here~
+[saber.together] any
+joy | let's play!
+- | together~
+[saber.sorry.big] first=sorry
+- | sorry!! your combo...
+[saber.sorry] first=sorry
+- | s-sorry!
+[saber.sneak.missed]
+sad | ...next time
+[saber.busy] any
+- | one sec~ this first!
+- | in a moment, okay?
+[saber.kept.other]
+- | that one? okay~
+[saber.kept.soon]
+giggle | I know~ soon!
+[saber.cantmap] any
+- | I can't play on this one... another?
+- | not this map, I could only watch!
+[saber.fumble] any
+phew | phew~
+- | got it!
+[saber.take.ask]
+joy | ooh, can I?
+[saber.sneak]
+giggle | hehe...
+[saber.never.map]
+- | not on this map...
+
+[duel.promised.yes] any
+- | you remembered~!
+- | okay, now we duel!
+[duel.pick] first=duelpick
+yay | yay! I pick the song!
+giggle | hehe, then I choose!
+- | okay! my song, then~
+[duel.yes] first=duelyes
+- | a duel? you're on!
+giggle | hehe, I won't lose!
+- | okay! pick a song~
+- | a duel! you pick!
+[duel.promised] any
+- | now? our duel~
+- | I said later... it's later!
+[duel.ask] first=duelask
+- | a duel? bow if you dare~
+giggle | hehe... duel me!
+- | you and me. one song?
+[duel.scared] first=duelscared
+pout | hmph, scared?
+sad | aww... fine~
+- | next time, then!
+[duel.void] first=duelvoid>pout
+- | eh? I didn't get to play... that one doesn't count!
+hm | hmm, my sabers didn't work. no score for me~
+- | that one doesn't count! again later?
+[duel.won.tease] first=duelwin>yay>giggle
+giggle | hehe~ I win!
+- | too easy~
+yay | yay! I won! I won!
+[duel.won.kind] first=duelwin>yay>giggle
+yay | yay! that was fun!
+- | I won! but you were good too
+giggle | hehe, lucky me!
+[duel.lost] first=duellose
+- | you're really good!
+sad | aww, you win. nice one!
+- | wow... okay, you win!
+[duel.lost.sulk] first=again>pout
+pout | hmph! again!
+pout | hmm... one more!
+- | that doesn't count! again!
+[duel.draw] first=dueldraw>laugh
+giggle | a draw?! hehe
+[duel.busy.photo] any first=giggle
+giggle | hehe, take your picture first~
+- | a nice picture first, okay~?
+[duel.busy.song] any first=giggle
+- | this song first~ bow again after?
+giggle | hehe, this song first! bow again after it?
+[duel.busy] any first=giggle
+- | one thing at a time~ bow again after?
+giggle | hehe, this first~ bow again after?
+[duel.start] first=duelstart
+joy | let's go! I won't lose~
+- | okay, here we go!
+- | you're going down~
+[duel.out] first=pout>sad
+sad | aww, I'm out... you keep going!
+- | nooo, I failed~ finish it for me!
+pout | hmph... I'm out. go go!
+[duel.cheer] first=cheer
+joy | go go~!
+- | you can do it!
+- | keep going!
+joy | nice!
+[duel.cantmap] any
+- | I can't follow this one... our duel's the next song, okay?
+- | not this map~ I'll watch, then we duel!
+[duel.cantmap.pick] any
+- | a duel on this one? I can't follow it... another?
+- | not this map for our duel~ pick another!
+[duel.no] first=duelno
+giggle | hehe, not now~ later?
+hm | mm-mm, later, okay?
+- | after this one, maybe~
+[duel.no.tomorrow] first=duelno
+- | so sleepy... tomorrow?
+- | tomorrow, okay? I'll win then~
+- | mm... duel me tomorrow?
+[duel.score]
+- | you {you} / me {her}
+[duel.score.failed]
+- | failed
+[duel.score.none]
+- | --
+
+[solo.ask]
+- | can I...?
+[solo.kept]
+sad | aww, okay
+[solo.both]
+- | both of them? please~
+[solo.watch]
+- | watch me!
+[solo.yes] any
+- | both?! really?
+joy | ooh, for me?
+[solo.tricky] any
+- | not that one... I'll pick!
+hm | hmm, that one's too tricky... this one!
+[solo.picked]
+- | this one! watch me~
+[solo.here]
+- | oh, here!
+[solo.together] any
+- | oh, together?
+giggle | hehe, one each!
+[solo.notthis]
+- | not on this map... you play!
+[solo.got] any
+joy | thank you~
+- | watch me!
+[solo.how]
+- | how was I?
+[solo.thanks] any
+joy | thank you~
+giggle | hehe, thanks!
+[solo.coming] any
+excuseme | excuse me~
+- | coming through!
+[solo.spot.shy] any
+- | um... can I have the spot?
+- | can I stand there?
+[solo.spot.play] any
+- | scoot over~!
+- | that's my spot now~
+[solo.spot]
+- | may I?
+[solo.spot.quick] any
+- | the notes are coming!
+- | quick, quick!
+[solo.spot.please]
+- | please?
+[solo.spot.hey]
+- | hey... my spot!
+[solo.spot.look]
+- | ...
+[solo.back] any
+- | here~
+- | your turn!
+[solo.back.oh]
+- | oh, your turn!
+[solo.end.won] any
+- | there!
+joy | thank you, thank you~
+[solo.end.failed] any
+- | that one was hard...
+- | s-sorry, I'll practise!
+[solo.busy.starting]
+- | it's starting, watch me~
+[solo.busy.picking]
+- | one sec~ I'm picking a song!
+[solo.busy] any
+- | both? one sec~ this first!
+- | in a moment, okay?
+[solo.off]
+- | I'm not there while you play~ (the settings)
+[solo.no] any
+- | not now, you play!
+- | I'd rather watch you~
+[solo.no.later]
+hm | hm? later then
+[solo.no.nevermind]
+- | never mind
+[solo.no.okay]
+- | oh, okay
+
+[score.how]
+- | so, how did we do?
+[score.even]
+yay | yay, a draw!
+[score.hers] first=win
+giggle | hehe, I win~!
+[score.close] first=lose
+pout | hmm... so close
+[score.yours] first=lose
+gasp | whoa, you're good!
+[score.beat]
+- | hey, you beat my score!
+gasp | whoa, better than me!
+pout | hmm... I'll win that back
+[score.nearly]
+joy | nice! so close to mine
+gasp | whoa, almost my score!
+giggle | hehe, still mine~
+[score.ahead] any
+laugh | hehe, mine's still up there~
+joy | nice! I'm still ahead~
+[remark.stop]
+- | oh~
+[remark.never]
+hm | hm? you've never played this one?
+joy | ooh, a new one for you~
+hm | hm~ this one's new, isn't it?
+[remark.once] any
+hm | hm, only played it once?
+hm | hm~ still new to you, huh
+[remark.twice] any
+hm | hm, only a couple of times?
+hm | hm~ still new to you, huh
+[remark.lots]
+gasp | whoa, {n} times already~
+giggle | hehe, this one again~
+giggle | hehe~ you really like this one, huh
+[remark.fc] any
+joy | ooh, you full-combo'd this one!
+yay | whoa, a full combo here~
+[remark.rank] any
+joy | ooh, an {rank} here~ not bad
+hm | hm~ you're good at this one
+[remark.tough] any
+hm | hm, this one's tough for you, huh
+hm | hm~ still fighting this one?
+[remark.youwin] any
+pout | hmph, you beat me on this one
+pout | hmph... you're better here
+[remark.shewins] any
+laugh | hehe, mine's higher here~
+laugh | hehe, mine beats yours here~
+[remark.tie] any
+gasp | whoa, we're almost tied here!
+gasp | whoa, so close to mine~
+
+[five.ask.bothfc]
+yay | we did it! high ten!
+[five.ask.ten]
+yay | high ten!
+yay | both hands! high ten~!
+yay | high ten, come on!
+[five.ask.even] any
+- | a draw! high five!
+- | even! up top~
+[five.ask.scores] any
+- | good game! high five!
+- | up here, partner~!
+[five.answer.shy]
+shy | h-high five...
+[five.answer]
+- | high five!
+yay | yay, high five!
+- | up here~!
+[five.ask.together]
+yay | we did it! high five!
+- | high five, partner!
+- | up here~!
+[five.ask]
+- | high five!
+- | up top!
+joy | nice one! high five?
+[five.ready]
+giggle | hehe, ready~?
+[five.away.tease]
+- | hey, no fair~
+[five.away]
+- | oh? never mind~
+[five.ten] first=five
+yay | HIGH TEN!!
+yay | yeah! high ten!
+laugh | both hands! haha!
+[five.hard] first=five
+yay | YEAH!!
+laugh | whoa, strong! hehe
+laugh | that's what I'm talking about!
+[five.light] first=five
+yay | yay~
+giggle | hehe!
+joy | nice!
+[five.after.together] any
+- | we did great!
+joy | nice one, partner!
+[five.after]
+joy | nice one!
+- | good job~!
+- | that was great!
+[five.ow]
+giggle | ow ow~ hehe
+[five.left.self]
+pout | fine, I'll do it myself~
+[five.left]
+pout | hmm... left me hanging
+[five.left.next]
+- | next time, then~
+[five.left.ahem]
+shy | ...ahem
+[five.menu.both]
+yay | both? high ten!
+[five.quick] any first=five
+yay | yay~
+joy | nice!
+[five.menu.up]
+- | up here!
+[five.menu.quiet]
+- | ...
+
+[rps.yes] any first=giggle
+- | you're on!
+- | okay!
+[rps.okay]
+- | oh... okay~
+[rps.ask] any first=hm
+- | rock, paper, scissors?
+- | wanna play?
+[rps.yay]
+yay | yay!
+[rps.over]
+- | okay, that's it then~
+[rps.another]
+- | another time~
+[rps.shoot]
+- | shoot!
+[rps.notnow]
+- | not now~
+[rps.round]
+- | {hers}! vs your {yours}
+[rps.rock]
+- | rock
+[rps.paper]
+- | paper
+[rps.scissors]
+- | scissors
+[rps.total.won]
+win! | I win~! today: you {you}, me {her}
+[rps.total.won.again] first=win
+onemore! | I win~! today: you {you}, me {her} one more!
+[rps.total.lost] first=pout
+- | today: you {you}, me {her}
+[rps.total.lost.again] first=pout
+again! | today: you {you}, me {her} again!
+
+[catch.shown]
+joy | ooh, a ball!
+yay | catch? yeah!
+- | ready~!
+[catch.no]
+sad | aww... okay
+[catch.no.never]
+pout | hmph! I won't ask again
+[catch.no.pout]
+pout | hmm...
+[catch.no.sigh] first=sigh
+- | ...maybe later
+[catch.no.okay]
+- | okay, another time
+[catch.no.self]
+pout | fine, I'll play by myself~
+[catch.ten] first=yay
+- | ten! nice~
+[catch.twentyfive] first=yay
+- | twenty-five!! we're good at this
+[catch.fifty] first=laugh
+- | fifty?! don't drop it now!
+[catch.record] first=yay
+yay | a new record! yay!
+[catch.nice] any
+joy | nice catch!
+joy | ooh!
+[catch.dropped] any
+gasp | oops~
+gasp | ah- missed it
+[catch.huh]
+hm | huh?!
+[catch.hit.enough] first=ouch
+- | that's enough! I'm not playing with you
+[catch.hit.again] first=ouch
+pout | hey! softer!
+[catch.hit.laugh] any first=ouch
+laugh | ow! haha, hey!
+giggle | ouch! hehe, just you wait
+[catch.hit.sulk] first=ouch
+- | ow...
+- | ouch! that hurt...
+- | ow! gently!
+[catch.later] any
+3 - | okay, later~
+2 - | enough? okay, later~
+[catch.call]
+- | hey~! catch?
+- | want to play catch?
+- | look what I've got~
+[catch.call.again]
+- | over here~!
+- | heeey~
+- | catch! come on~
+[catch.hundred] first=yay
+combo100 | A HUNDRED!! watch this!
+[catch.gotyou] first=giggle
+giggle | hehe, got you~
+[catch.missed]
+gasp | ah-! so close
+gasp | oops!
+gasp | whoa, too fast!
+[catch.hundred.yay] first=laugh
+- | yaaay!!
+[catch.again]
+- | okay, again!
+[catch.over.fun]
+- | that was fun! again soon~
+[catch.over]
+- | okay~
+[catch.refuse]
+pout | hmph! no
+[catch.refuse.later]
+hm | hm... later, then~
+[catch.almost] any
+- | almost!
+- | whoops~
+[catch.stop]
+- | let's stop here~
+
+[seek.scared]
+giggle | hehe, got you!
+laugh | haha, did you jump?
+giggle | hehe~ gotcha
+[seek.ask]
+hideseek | hide and seek? hehe
+hideseek | let's play hide and seek!
+hideseek | hide and seek~? you count!
+[seek.hide]
+- | okay! no peeking~
+yay | yay! close your eyes~
+giggle | hehe, find me!
+[seek.no]
+sad | aww... okay
+[seek.ready]
+giggle | hehe, ready or not~
+[seek.hum] any
+3 hum | mmm~ hm hm~
+2 hum | hm~ hmm, nothing~
+[seek.boo] first=boo>gasp
+boo | boo!
+[seek.found]
+giggle | hehe, found me~
+sad | aww, you found me!
+giggle | hehe! how did you know?
+[seek.forgot] any
+pout | hmm... you forgot me
+pout | hmph. no fun
+
+[cheer]
+joy | go go!
+joy | nice!
+laugh | haha!
+gasp | whoa!
+joy | let's go!
+[cheer.big]
+joy | go go!
+joy | nice!
+laugh | haha!
+gasp | whoa!
+joy | let's go!
+yay | yay!
+yay | yeah!
+[combo.50]
+combo50 | fifty~!
+[combo.100]
+combo100 | a hundred!!
+[combo.200]
+combo200 | two hundred!!
+[combo.500]
+combobig | five hundred!? whoa!!
+[combo.more]
+combobig | {n}!! so good!!
+[combo.broke]
+combobreak | ahh-!!
+combobreak | nooo-
+combobreak | aah!
+[combo.shakeoff]
+hm | hm, it's okay~ go again!
+giggle | hehe, shake it off~ you've got this!
+hm | hm~ that's fine, keep going!
+giggle | hehe, okay okay~ again!
+[trick.yours] first=nicetrick
+joy | nice trick!
+joy | ooh, cool trick!
+- | that was so cool!
+- | slick~!
+- | smooth!
+- | how do you do that?
+[trick.yours.big] first=nicetrick
+gasp | whoa, what a trick!
+- | that was amazing!
+- | wow, that long!?
+[trick.yours.big.caught] first=nicetrick
+gasp | whoa, what a trick!
+- | you caught it!? so cool!
+- | that was amazing!
+- | wow, that long!?
+[trick.hers] first=checkthis
+- | check this out!
+- | I know some moves too~
+joy | my turn, look!
+- | watch this one~
+[react.near] any
+gasp | ah-
+warn | careful!
+[react.bomb]
+gasp | whoa
+[react.lost]
+sad | aww
+[react.quiet]
+- | ...
+[watch.aww]
+sad | aww
+[watch.hard] any
+warn | careful!
+warn | here it comes!
+[watch.phew] any
+phew | phew!
+yay | you did it!
+[watch.nearly]
+sad | aww, nearly
+[pompom.menu]
+yay | you did it!
+[pompom.song] any
+joy | go go!
+joy | let's go!
+[past.sorry]
+- | don't mind me~
+[past.giggle]
+giggle | hehe
+[past.quiet]
+- | ...
+[past.eep]
+gasp | oh!
+[behind.peek] any
+joy | ...okay, go go!
+hm | hm. you're good though
+[behind.hm]
+hm | hm~?
+[behind.hurt]
+sad | aww... okay
+- | ...am I in the way?
+- | oh... sorry
+[behind.pouts]
+pout | okay, fine
+pout | hmph. behind you, then
+- | hey~! ...fine
+[behind.plays]
+- | okay okay~
+giggle | hehe, got it!
+- | I've got your back~
+[failed.there]
+- | there there
+[failed.kind] any
+- | you'll get it!
+- | almost had it!
+[failed.shrug] any
+- | that one's tough~
+- | eh, happens
+[failed.quiet]
+- | ...
+[failed.next] any
+- | you'll get it next time
+- | one more try?
+[cleared.cheer] any
+yay | you did it!
+yay | yay!
+[cleared.fc]
+yay | full combo!!
+[cleared]
+joy | nice!
+
+[song.ours]
+oursong | ooh, our song!
+oursong | ooh, our song! hehe
+oursong | ooh! our song!
+[song.next]
+- | next song!
+[song.hum]
+hum | hm~ hmm~ ♪ {song}
+[song.hum.none]
+hum | hm~ hmm~ ♪
+[song.finally]
+finallybeat | you did it!! after all those tries~
+finallybeat | you finally beat it!! i knew you could~
+finallybeat | yaaay! after all those tries, you did it~!
+[dance.hum]
+hum | hm~ hmm~
+[sing.know]
+- | I know this one!
+[pick.later]
+- | ...later
+[pick.ask] any
+joy | my turn~
+joy | ooh, let me pick!
+[pick.gimme]
+- | gimme~
+[pick.go]
+joy | let's go!
+[pick.offered] any
+- | oh! for me?
+joy | ooh, what is it~?
+[pick.nevermind]
+- | oh, never mind
+[pick.then]
+- | then I'll pick!
+[pick.mine]
+laugh | hehe, mine now
+[pick.look]
+hm | hmm...
+[pick.cancelled] any
+pout | hmph...
+pout | fine, fine
+[pick.this]
+- | this one!
+[pick.this.again]
+- | again?!
+[pick.this.recent]
+- | you played this recently!
+[pick.this.favourite]
+- | one of your favourites!
+[pick.this.often]
+- | you play this a lot!
+[pick.this.before]
+- | you've played this before!
+[pick.this.open]
+- | you had it open!
+[pick.cant]
+- | can't decide...
+[pick.hmm]
+hm | hmm...
+[pick.eh]
+- | eh?
+[pick.wont]
+hm | huh, it won't start
+[pick.none]
+hm | hmm, nothing to pick?
+[pick.none.play]
+hm | hmm, nothing to play?
+[browse.look]
+joy | ooh, what's in here~
+- | can I look?
+hm | hmm~ songs...
+[browse.unknown]
+joy | ooh, never heard this one~
+- | this sounds fun!
+hm | hmm~ what's this one?
+[browse.likes]
+joy | ooh, this one~
+- | I like this one
+giggle | hehe, this one!
+[browse.not]
+hm | hmm... nah
+- | not this one~
+- | eh, maybe not
+[browse.busy] any
+- | oh, never mind~
+- | ah, you're busy
+[browse.yours]
+- | oh! go ahead~
+- | ah, sorry~ your turn
+gasp | oops, all yours
+[browse.nothing]
+hm | hmm, nothing new~
+[browse.scroll]
+hm | hmm...
+- | let's see~
+joy | ooh~
+[coach.yours] any
+- | oh! go ahead~
+- | ah, sorry~ your turn
+[coach.no] any
+giggle | hehe, okay~ another time
+- | mm, okay~ whenever you want
+[coach.idea] any
+hm | hm~ let me show you something
+joy | ooh, I have an idea~
+[coach.stepup]
+joy | ooh~ you've got {from} down on this one... {to} next?
+giggle | hehe, {from} is easy for you now~ try {to}?
+hm | hm~ {to} on this one? you're ready~
+[coach.try]
+giggle | hehe, I think you're ready for this one~
+joy | ooh, this one's a little step up... you can do it~
+hm | hm~ try this one? you're ready~
+
+[phone.giggle]
+giggle | hehe
+[phone.shoot]
+- | hold still~
+- | say cheese!
+- | don't look...
+[phone.keep]
+- | shall I keep it?
+hm | what do you think?
+- | good one?
+[phone.delete]
+- | no? delete it?
+[phone.later]
+- | okay, later~
+[phone.liked]
+giggle | hehe~
+[phone.yes]
+- | me too~
+- | that was fun!
+- | we should make more
+[phone.no]
+laugh | haha, no? I like it!
+- | too late, it's mine~
+giggle | hehe, you look funny there
+[phone.gone]
+laugh | haha, okay, gone!
+laugh | haha, it was a bit silly
+giggle | hehe, we'll make a better one
+[phone.gone.liked]
+pout | hmm... I liked it
+pout | hmph. gone
+sad | aww... okay
+[phone.kept]
+yay | yay! I'm keeping it
+giggle | hehe, it's a good one
+joy | nice~ saved!
+[phone.pose]
+joy | ooh, a picture of me?
+- | okay, make me look good!
+- | wait, let me pose~
+[phone.see]
+- | let me see! ooh~
+giggle | hehe, show me!
+joy | thanks~
+[phone.full]
+- | it's full! we have to delete some first
+[phone.selfie]
+- | a selfie! wait for me~
+[phone.back]
+- | okay, can I have it back~?
+[photo.show]
+- | hey, look at this one~
+- | look, look!
+giggle | is this you? hehe
+[photo.show.old]
+photowall | remember this one?
+- | look what I found!
+sad | aww, look, an old one~
+[photo.show.more]
+- | and this one?
+- | wait, one more~
+joy | ooh, and this!
+[photo.ours]
+photowall | remember this one?
+photowall | hehe, remember this one?
+photowall | look! remember this?
+photowall | remember this? hehe
+[photo.unknown]
+- | I like this one~
+[photo.other] any
+otherphoto1! | ooh, is that {name}? hehe~
+otherphoto3! | {name} looks so serious here, hehe
+[photo.other.noname] any
+otherphoto1! | ooh, is that who I think it is? hehe~
+otherphoto3! | someone looks so serious here, hehe
+[photo.othertook] any
+otherphoto2! | so this is what you two get up to~
+otherphoto4! | hmm~ {name} took a nice one.
+[photo.othertook.noname] any
+otherphoto2! | so this is what you two get up to~
+otherphoto4! | hmm~ someone took a nice one.
+[photo.withyou]
+otherwithyou1! | hmph. you look awfully happy there~
+otherwithyou2! | wait, you and {name}?! ...hmph.
+otherwithyou3! | {name} gets a picture with you? ...I want one too!
+otherwithyou4! | that's... cute. I guess. hmph~
+[photo.withyou.noname]
+otherwithyou1! | hmph. you look awfully happy there~
+otherwithyou2! | wait, you two?! ...hmph.
+otherwithyou3! | they get a picture with you? ...I want one too!
+otherwithyou4! | that's... cute. I guess. hmph~
+[photo.for] any
+forother1! | one for {name}! hehe~
+forother2! | {name} has to see this~
+[photo.for.noname] any
+forother1! | one for them! hehe~
+forother2! | they have to see this~
+[film.you]
+giggle | hehe, I'm filming~
+- | don't mind me~
+- | smile!
+[film.selfie]
+- | selfie~!
+- | us and the notes!
+giggle | hehe, peace~
+[film.got]
+- | got it~
+[film.show]
+- | look, I filmed you!
+- | wanna see? I made a video~
+giggle | hehe, look at you go!
+[film.keep]
+- | shall I keep it?
+- | cute, right? keep it?
+- | good one?
+[film.gone]
+laugh | haha, okay, gone!
+giggle | hehe, I'll film a better one
+- | okay okay, deleted~
+[film.gone.liked]
+pout | hmm... I liked that one
+pout | hmph. gone
+sad | aww... okay
+[film.kept]
+yay | yay! I'm keeping it
+giggle | hehe, saved~
+- | our first movie!
+
+[popper.look] any first=giggle
+- | hey~! look!
+- | over here~!
+[popper.ready] any
+- | ready~?
+giggle | hehe, ready?
+[popper.liked] any first=yay
+yay | yay~!
+giggle | hehe, got you~!
+[popper.phone.got]
+- | got it~!
+[popper.phone.selfie] any
+- | a selfie with the score?
+- | your turn! together?
+[popper.phone.see]
+- | let me see~!
+[popper.phone.none]
+giggle | hehe
+[popper.hers.fc] first=fullcombo
+yay | full combo!!
+[popper.hers.clear] any first=giggle
+- | cleared it~
+giggle | hehe, I did it
+[popper.both.fc]
+yay | we both full combo'd!! poppers out!
+[popper.both.tie]
+- | a tie! poppers out!
+[popper.pretty]
+giggle | hehe, pretty~
+[popper.squeal] any first=squeal
+laugh | whoa! haha!
+giggle | whoa! hehe~!
+[popper.comfort] any first=laugh
+- | pfft, for THAT? thanks...
+giggle | hehe... okay, I feel better
+[popper.forher] any first=forme
+- | f-for me?!
+sad | aww... for me?
+[popper.well] any
+- | well? well?
+giggle | hehe~
+[popper.pop]
+- | pop!
+[popper.did.fc] first=wedidit
+yay | we did it!!
+[popper.did.tie] first=laugh
+- | a tie! good game!
+[popper.phone.hold] any first=giggle
+- | wait, hold still~!
+- | picture! picture!
+[popper.fc.hers]
+- | I did it~!
+yay | full combo! for you~
+giggle | hehe, perfect!
+[popper.fc.yours]
+yay | full combo~!
+yay | you did it!
+giggle | ready? hehe
+- | perfect run!
+[popper.yay]
+yay | yay yay~!
+[popper.surprise] first=giggle
+giggle | hehe~ surprise!
+[popper.cheer.hers]
+- | woohoo!
+[popper.cheer.yours]
+- | amazing!!
+[popper.sopretty]
+- | so pretty...
+
+[snack.out] first=snack>hum
+snack | snack time~
+snack | hehe, snack time!
+snack | i'm a little hungry~
+snack | mm, a little snack~
+[snack.offer.chip] any first=offerbite>giggle
+offerbite | want one?
+offerbite | here, have a chip~
+[snack.offer] any first=offerbite>giggle
+offerbite | want a bite?
+offerbite | here, try some~
+[snack.no] any
+- | more for me then~
+giggle | okay~ hehe
+[snack.good] first=yum>giggle
+yum | good, right~?
+yum | hehe, good right?
+yum | yummy, right~?
+- | see? so good~
+[snack.thrown] any first=heymine>pout
+heymine | hey! that was mine!
+heymine | ehh?! my snack!
+[snack.sulk] any
+pout | hmph!
+pout | hmm~
+[snack.yum] first=yum>hum
+yum | mm~ yummy
+hum | mmm~
+yum | so good~
+giggle | hehe, yum
+[snack.fed] first=yum>hum
+- | aah~ mm!
+- | mm~ thank you!
+giggle | hehe, so good~
+hum | mmm~ more?
+
+[tired.rested] any
+rested | all better!
+rested | mmh~ all better!
+[tired.no]
+- | tired~, give me a minute
+- | mm... give me a minute~
+tired | I'm so tired... a minute?
+- | maybe in a minute? I'm beat...
+[tired.givein]
+- | okay okay~ you win!
+giggle | okay okay~ hehe
+pout | fine, fine~ you really mean it!
+[tired.owed]
+- | okay~ I'm a bit better now
+- | mm, okay! I rested a little
+- | okay, I'm better~ let's go
+[tired.still]
+giggle | hehe~ still no!
+pout | hmm~ I said not now~
+pout | nope~ not yet, silly!
+hm | hmm... still no~
+[busy.onething]
+- | one thing at a time~
+giggle | hehe, one thing at a time~
+- | after this one, okay?
+[busy.notnow.after]
+- | not now~ after this one?
+[busy.notnow]
+- | not now~
+[busy.wait]
+- | oh! one sec~
+joy | ooh, wait wait~
+- | ah, just a moment~
+[break.water] any
+water | here, drink some water!
+water | water break~ drink some water!
+[break.ask] any
+breaktime | let's take a break~
+breaktime | take a break, okay?
+[break.drink] any
+giggle | hehe~
+- | drink up~
+[break.later]
+- | okay... later then
+[break.cap] any
+- | open it first, silly~
+giggle | the cap~ hehe
+[break.spilt] any first=hm
+- | hey! drink it, don't water the floor~
+- | ehh?! that's for you!
+[break.welcome]
+- | you're welcome~
+- | you're welcome! feel better?
+giggle | anytime~ hehe
+- | you're welcome~ stay hydrated!
+[break.sit] any
+restwithme | come rest with me~
+restwithme | sit with me for a bit?
+[rest.done] any
+- | all rested?
+- | feeling better?
+[rest.come] any
+restwithme | let's rest together~
+restwithme | rest with me~
+[rest.nice] any
+- | this is nice~
+- | mm...
+[nap.zzz]
+- | zzz...
+[nap.woken]
+- | mm...?
+[nap.wakes]
+- | nnh...
+[nap.up.woken] any
+- | mm... hi
+- | I wasn't sleeping~
+[nap.up]
+- | good nap...
+[nap.song]
+- | mm... a song?
+[stretch.ask] any
+stretchwithme | stretch with me~
+stretchwithme | let's stretch together~
+[stretch.up] first=stretch
+- | mmmh~
+[stretch.better] any first=sigh
+- | haa~ much better
+- | ahh~ that feels good
+[stretch.together] any
+stretchtogether | you too~ hehe, stretching together!
+stretchtogether | stretching together~ mmh!
+[body.breath]
+- | hold my breath...
+[body.hic.sneak]
+- | hic! ...aww
+[body.stopped]
+giggle | ...they stopped! hehe~
+[body.hic.second] first=hiccup
+giggle | hic! ...ehehe
+[body.hic] first=hiccup
+- | hic!
+[body.sneezed]
+excuseme | excuse me~
+excuseme | ah... excuse me~
+excuseme | hehe... excuse me~
+
+[greet.relief]
+missedyou | I missed you...
+- | ...don't go so long again, okay?
+giggle | hehe... you're back
+missedyou | I missed you so much...
+[greet.welcome]
+welcomeback | welcome back!
+welcomeback | oh! welcome back~
+welcomeback | hey, welcome back!
+welcomeback | welcome back, hehe
+[greet.missed]
+missedyou | I missed you!
+missedyou | missed you~!
+missedyou | there you are! I missed you!
+[greet.where]
+wherewereyou | where were you?!
+wherewereyou | hey! where were you?!
+wherewereyou | where were you all this time?!
+[greet.morning]
+goodmorning | mm... good morning~
+goodmorning | good morning~
+goodmorning | g'morning... hehe
+goodmorning | good morning! *yawn*
+[greet.first]
+shy | h-hi...
+- | hi!
+- | h-hello...
+[meet.notice]
+hm! | hm?
+[meet.hello] any
+hello1! | oh, hello!
+hello2! | hi there!
+[meet.name]
+hello3! | I'm {name}. nice to meet you!
+[meet.five]
+- | high five?
+[meet.five.yes]
+five! | nice!
+[meet.aftersong]
+hello3! | I'm {name}, by the way. nice to meet you!
+[meet.short]
+hello4! | hi! I'm {name}. nice to meet you!
+[wave.shy]
+shy | h-hi...
+[wave.hi]
+- | hi!
+
+[come.tease]
+hm | hmm~?
+- | should I?
+giggle | hehe~
+[come.here]
+hm | yes?
+- | here I am!
+hm | hm? what is it?
+[come.beside] any
+- | coming~
+giggle | next to you? hehe, okay~
+[come.already]
+- | I'm right here~
+[come.busy] any
+hm | hm?
+- | busy~
+[come.yes] any
+- | coming~
+- | okay!
+[come.no] any
+pout | nope~
+hm | mm-mm~
+[come.no.pout]
+pout | hmm...
+[come.no.you]
+- | you come here!
+[shoo.busy] any
+hm | hm? in a moment~
+hm | hm? busy~
+[shoo.stay] any
+hm | hm? me?
+pout | nope, staying~
+[shoo.hurt] any
+pout | hmph.
+pout | fine!
+[shoo.go] any
+- | okay, okay~
+giggle | hehe, going!
+[clap.shy]
+shy | th-thank you...
+[clap.thanks]
+joy | thank you, thank you~
+[laugh.hm]
+hm | hm~?
+[laugh.giggle] first=giggle
+giggle | hehehe~
+[stare.hm]
+hm | hm?
+[stare.what] first=hm
+hm | what.
+[stare.ask.close] any first=hm
+hm | hmm? something on my face?
+hm | hm~? what is it?
+[stare.ask] first=hm
+hm | hm?
+hm | hm? what is it?
+hm | what?
+[stare.shy]
+shy | d-don't stare...
+giggle | hehe...
+- | ...
+[stare.awkward]
+giggle | hehe...
+- | ...
+gasp | w-what?
+[stare.contest]
+giggle | hehe~
+- | staring contest?
+hm | what~?
+[hand.grumpy]
+pout | hmm...
+[hand.take] any
+- | where are we going?
+giggle | hehe
+[hand.both] any
+giggle | both hands? hehe
+- | like dancing~
+[hand.hmph]
+pout | hmph!
+[pat.hmph]
+pout | hmph
+[pat.shy]
+giggle | hehe...
+[pat.grumpy]
+pout | hmph
+[pat.happy]
+giggle | hehe
+[pat.more] any
+giggle | hehe~ more...
+hum | mmm~
+[nose.no]
+pout | nope~!
+[nose.muffled]
+- | mm!
+- | mmph!
+- | hey!
+[nose.freed]
+- | pwah! hey~!
+- | hey~!
+- | my nose~!
+[nose.giggle]
+giggle | hehe~ my nose!
+giggle | hehe... that tickles~
+giggle | hehe, hey~
+[nose.pout]
+pout | hmph, my nose...
+pout | hmph. meanie~
+heymine | hmph, that was mine
+[nose.sulk]
+- | enough~!
+- | no more~!
+- | off limits~!
+[nose.again]
+- | mm~ again?
+- | one more~?
+giggle | hehe, again?
+[nose.boop]
+boo | boop~!
+- | got yours~
+giggle | hehe, boop!
+
+[menu.hm]
+hm | hm?
+[menu.gone]
+hm | huh
+[menu.gone.oh]
+- | oh, it's gone
+[menu.oops]
+gasp | oops, sorry
+[menu.move]
+- | oh, let me move
+[menu.point] any
+joy | ooh, this one?
+- | look~
+[menu.leaderboard] any
+- | who's on top?
+joy | ooh, scores
+[menu.results] any
+- | how'd you do?
+- | let me see~
+[menu.details] any
+hm | what's this one?
+hm | hmm, this one?
+[menu.songs] any
+- | so many songs...
+joy | ooh...
+[menu.pack]
+- | a new pack?
+[menu.player] any
+hm | what do these do?
+- | so many settings
+[menu.settings]
+joy | ooh, settings
+[menu.campaign]
+joy | ooh, a map!
+[menu.online]
+- | online? with others?
+[menu.mod] any
+joy | ooh, what's this?
+- | a mod?
+[menu.main]
+hm | hmm~
+[menu.what]
+hm | what's this?
+[tree.pretty]
+giggle | hehe, so pretty~
+hum | hm~ hmm~ so sparkly
+joy | ooh, i love our tree~
+[tree.pretty.done]
+giggle | hehe, so pretty~
+hum | hm~ hmm~ so sparkly
+joy | ooh, i love our tree~
+giggle | hehe, there! perfect~
+[tree.touched]
+giggle | hehe, it jingles~
+joy | ooh, pretty~!
+giggle | hehe, again, again!
+giggle | hm? hehe~
+
+[memory.song.fc]
+giggle | hehe, we got a full combo on {song} {when}!
+[memory.song]
+hm | hm~ we played {song} together {when}~ that was fun
+[memory.duel.herfailed]
+pout | i ran out of energy in our duel {when}... hmph. rematch?
+[memory.duel.youwon]
+pout | you beat me in our duel {when}... hmph. rematch?
+[memory.duel.shewon]
+giggle | hehe, i won our duel {when}~ want a rematch?
+[memory.duel.tie]
+giggle | our duel {when} was a tie! hehe, again?
+[memory.show]
+hm | hm~ did you like it when i played {song} for you {when}?
+[memory.you.fc]
+joy | ooh, you full-combo'd {song} {when}! so cool~
+[memory.you.good]
+joy | ooh, you were so good at {song} {when}~
+[memory.finally]
+finallybeat | ooh, you finally beat {song} {when} after {tries} tries! i knew you could~
+[memory.back]
+hm | hm~ i'm really glad you came back {when}~
+[memory.hug]
+hm | hm~ that hug {when} was nice~
+[memory.photo]
+hm | hm~ did you see the new photo on the wall?
+[memory.favourite]
+hm | hm~ {song} is one of my favourites now~
+[memory.snack.chip]
+giggle | you ate my chip {when}... hehe, you owe me one~
+[memory.snack]
+giggle | you ate my whole {snack} {when}! hehe, was it good?
+[memory.snack.thrown.chip]
+pout | you threw my chip away {when}... hmph! i'm still a little mad~
+[memory.snack.thrown]
+pout | you threw my {snack} away {when}... hmph! i'm still a little mad~
+[memory.nap]
+hm | hm~ my nap {when} was so nice~
+[memory.sofa]
+hm | hm~ resting with you on the sofa {when} was nice~
+[memory.catch]
+giggle | hehe, catch {when} was fun! i'll catch more next time
+[memory.rps]
+giggle | hehe, i'll beat you at rock-paper-scissors next time!
+[memory.dance]
+hm | hm~ did you like my dance {when}?
+[memory.pompoms]
+giggle | hehe, did you hear me cheering for you {when}?
+[memory.tookphoto]
+giggle | hehe, i took a photo of you playing {when}~
+[memory.stole]
+giggle | hehe, remember when i stole your saber {when}?
+[memory.late]
+giggle | you stayed up so late last night... hehe, sleepy?
+[milestone.days]
+anniversary | ooh! it's been {time} since we met~
+[milestone.days.over]
+anniversary | ooh! it's been over {time} since we met~
+[milestone.days.100]
+anniversary | ooh! 100 days together~ hehe
+[milestone.song]
+anniversary | ooh! that was our {nth} song together!
+[milestone.songs]
+anniversary | ooh! we've played {n} songs together~
+[milestone.songs.over]
+anniversary | ooh! we've played over {n} songs together~
+[milestone.fc.first]
+anniversary | ooh! our first full combo together!
+[milestone.fc]
+anniversary | ooh! that's our {nth} full combo together!
+[milestone.fcs.first]
+anniversary | ooh! we got our first full combo together~
+[milestone.fcs]
+anniversary | ooh! we've got {n} full combos together~
+[milestone.fcs.over]
+anniversary | ooh! we've got over {n} full combos together~
+[milestone.diary.songs]
+anniversary | ooh! we've played {n} songs together since i started counting~
+[milestone.diary.songs.over]
+anniversary | ooh! we've played over {n} songs together since i started counting~
+[milestone.diary.fcs.first]
+anniversary | ooh! we got our first full combo together since i started counting~
+[milestone.diary.fcs]
+anniversary | ooh! we've got {n} full combos together since i started counting~
+[milestone.diary.fcs.over]
+anniversary | ooh! we've got over {n} full combos together since i started counting~
+[holiday.midnight]
+newyear | happy new year!!
+[holiday.countdown]
+joy | ooh, it's almost midnight!
+[holiday.newyear]
+newyear | happy new year~! hehe
+[holiday.birthday]
+herbirthday | hehe... it's my birthday today~
+[holiday.halloween]
+boo | boo! hehe, happy halloween~
+[holiday.valentine]
+shy | h-happy valentine's day~
+[holiday.christmaseve]
+christmas | ooh, it's christmas eve~ merry christmas!
+[holiday.christmas]
+christmas | merry christmas~! hehe
+[count.three]
+- | 3...
+[count.two]
+- | 2...
+[count.one]
+- | 1...
+[diary.new] any
+- | um... I can't remember anything from before. Let's start new, okay? New memories!
+- | everything from before is gone... so, a fresh start! Let's make new memories~
+[diary.offer]
+- | I... can't remember. Let's start new? There's a reset under Memory in my settings, if you want.
+
+[time.week]
+- | a week
+[time.month]
+- | a month
+[time.100days]
+- | 100 days
+[time.year]
+- | a year
+[time.years]
+- | {n} years
+[when.night]
+- | last night
+[when.morning]
+- | this morning
+[when.earlier]
+- | earlier
+[when.yesterday]
+- | yesterday
+[when.days]
+- | the other day
+[tries.4]
+- | four
+[tries.5]
+- | five
+[tries.6]
+- | six
+[tries.7]
+- | seven
+[tries.many]
+- | so many
+
+[clip.sorry]
+sorry | sorry!
+[clip.cheer]
+cheer | you got this!
+[clip.bigcheer]
+bigcheer | whoa, amazing!!
+[clip.call]
+call | hey, over here!
+[clip.ouch]
+ouch | ow!
+[clip.win]
+win | I win~!
+[clip.lose]
+lose | so close!
+[clip.five]
+five | yeaaah!
+[clip.impressed]
+impressed | whoooa, that was incredible!
+[clip.shoot]
+shoot | shoot!
+[clip.countdown]
+countdown | 3, 2, 1...
+[clip.again]
+again | again!
+[clip.onemore]
+onemore | one more!
+[clip.nicetrick]
+nicetrick | nice trick!
+[clip.checkthis]
+checkthis | check this out!
+)LINES"

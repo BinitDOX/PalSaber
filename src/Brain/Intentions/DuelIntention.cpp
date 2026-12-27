@@ -9,6 +9,7 @@
 #include "Npc/DuelHud.hpp"
 #include "Npc/DuelPlay.hpp"
 #include "Npc/HandOver.hpp"
+#include "Npc/HeadNo.hpp"
 #include "Npc/HideSeek.hpp"
 #include "Npc/Photos.hpp"
 #include "Npc/Tips.hpp"
@@ -27,14 +28,6 @@ float challengeOpenUntil = -1e9f;
 bool HerChallengeOpen() { return Now() < challengeOpenUntil; }
 float laterAt = -1e9f;
 bool laterOwed = false;
-int lastLine = -1;
-template <size_t N>
-char const* Fresh(char const* const (&lines)[N]) {
-  int k = Rng::RangeInt(0, (int)N - 1);
-  if (N > 1 && k == lastLine) k = (k + 1) % (int)N;
-  lastLine = k;
-  return lines[k];
-}
 
 void Bow(Actor& a, float t, float length, bool deep) {
   float k = std::clamp(std::min(t / 0.6f, (length - t) / 0.6f), 0.0f, 1.0f);
@@ -80,7 +73,7 @@ class DuelAnswer : public Intention {
     } else if (accept) {
       a.Face(Expression::Joy, 0.6f, 1.2f);
       a.FaceMicro(MicroKind::BrowFlash);
-      if (again) a.Say(Rng::Chance(0.5f) ? "you remembered~!" : "okay, now we duel!");
+      if (again) a.Line("duel.promised.yes");
     } else {
       Later(a, false, Tired::Refused("duel") >= 2);
     }
@@ -108,12 +101,10 @@ class DuelAnswer : public Intention {
       said = true;
       laterOwed = false;
       if (herOpen) {
-        static char const* const mine[] = {"yay! I pick the song!", "hehe, then I choose!", "okay! my song, then~"};
-        Voice::Play(Voice::Sound::DuelPick), a.Say(Fresh(mine)), a.Face(Expression::Joy, 0.8f, 2);
+        a.Line("duel.pick"), a.Face(Expression::Joy, 0.8f, 2);
         Duel::Arm(Duel::Who::Her);
       } else {
-        static char const* const yes[] = {"a duel? you're on!", "hehe, I won't lose!", "okay! pick a song~", "a duel! you pick!"};
-        if (!grudging) Voice::Play(Voice::Sound::DuelYes), a.Say(Fresh(yes)), a.Face(Expression::Smug, 0.6f, 2.5f);
+        if (!grudging) a.Line("duel.yes"), a.Face(Expression::Smug, 0.6f, 2.5f);
         Duel::Arm(Duel::Who::You);
       }
     }
@@ -138,11 +129,8 @@ class DuelAnswer : public Intention {
     if (!tiredShown) {
       a.Face(night > 0.5f ? Expression::Sleepy : Expression::Shy, 0.5f, 2.5f);
       a.SayNo(night > 0.5f ? NoGesture::Mood::Tired : NoGesture::Mood::Playful);
-      Voice::Play(Voice::Sound::DuelNo);
     }
-    static char const* const later[] = {"hehe, not now~ later?", "mm-mm, later, okay?", "after this one, maybe~"};
-    static char const* const tmrw[] = {"so sleepy... tomorrow?", "tomorrow, okay? I'll win then~", "mm... duel me tomorrow?"};
-    a.Say(again ? Tired::StillNoLine() : tomorrow ? Fresh(tmrw) : Fresh(later));
+    a.Line(again ? "tired.still" : tomorrow ? "duel.no.tomorrow" : "duel.no", {}, !tiredShown);
   }
   float bowAt = -1;
   bool seated = false, rose = false, turned = false;
@@ -163,13 +151,14 @@ class DuelChallenge : public Intention {
   }
   void Begin(Actor& a) override {
     t = 0, answered = false, lastChallenge = Now();
+    headNo.Reset();
     wait = 9.5f + Tips::ExtraWaitFor("ask:duel");
     challengeOpenUntil = Now() + wait;
     Duel::AnswerWindow(wait);
     Duel::YouBowed(99);
     a.LookAtPlayer(8);
     a.Face(Expression::Smug, 0.5f, 3);
-    if (laterOwed) a.Say(Rng::Chance(0.5f) ? "now? our duel~" : "I said later... it's later!");
+    if (laterOwed) a.Line("duel.promised");
     laterOwed = false;
   }
   Status Tick(Actor& a, float dt) override {
@@ -177,18 +166,20 @@ class DuelChallenge : public Intention {
     if (t < 2.4f) Bow(a, t, 2.4f, false);
     if (t > 0.8f && t < 2.6f && !said) {
       said = true;
-      static char const* const ask[] = {"a duel? bow if you dare~", "hehe... duel me!", "you and me. one song?"};
-      Voice::Play(Voice::Sound::DuelAsk);
-      a.Say(Fresh(ask));
+      a.Line("duel.ask");
     }
     if (!answered && t > 1.0f && Duel::YouBowed(t)) {
       answered = true, at = t;
       a.Face(Expression::Joy, 0.8f, 2);
-      static char const* const yes[] = {"yay! I pick the song!", "hehe, then I choose!", "okay! my song, then~"};
-      Voice::Play(Voice::Sound::DuelPick);
-      a.Say(Fresh(yes));
+      a.Line("duel.pick");
       Duel::Arm(Duel::Who::Her);
       challengeOpenUntil = -1e9f, Duel::AnswerWindow(0);
+    }
+    if (!answered && said && SaidNo(a, dt)) {
+      challengeOpenUntil = -1e9f, Duel::AnswerWindow(0);
+      a.Face(Expression::Relaxed, 0.4f, 1.8f);
+      a.Line("seek.no");
+      return Status::Done;
     }
     if (answered && t - at > 1.6f) {
       if (auto c = Companion::Instance()) c->ForceIntention("pick-song");
@@ -196,9 +187,7 @@ class DuelChallenge : public Intention {
     }
     if (!answered && t > wait - 0.5f) {
       a.Face(Expression::Relaxed, 0.4f, 1.5f);
-      static char const* const off[] = {"hmph, scared?", "aww... fine~", "next time, then!"};
-      Voice::Play(Voice::Sound::DuelScared);
-      a.Say(Fresh(off));
+      a.Line("duel.scared");
       return Status::Done;
     }
     return Status::Running;
@@ -211,6 +200,12 @@ class DuelChallenge : public Intention {
   }
 
  private:
+  bool SaidNo(Actor& a, float dt) {
+    V3 head, fwd;
+    Photos::YourHead(head, fwd);
+    return headNo.Said(head, fwd, add(a.Position(), v3(0, 1.3f, 0)), dt);
+  }
+  HeadNo headNo;
   float t = 0, at = 0, wait = 9.5f;
   bool answered = false, said = false;
 };
@@ -251,8 +246,10 @@ class DuelResult : public Intention {
     DuelHud::ShowResult(r.you, r.youFailed, r.herPlayed ? r.her : -1, verdict);
     shownAt = t;
     a.WalkNearPlayer();
-    a.Say(fmt::format("you {} / me {}", r.youFailed ? std::string("failed") : r.you >= 0 ? fmt::format("{:.1f}%", r.you) : std::string("--"),
-                      r.herFailed ? std::string("failed") : r.her >= 0 ? fmt::format("{:.1f}%", r.her) : std::string("--")));
+    auto side = [](std::string const& name, bool failed, float score) {
+      return failed ? std::pair<std::string, std::string>{"@" + name, "duel.score.failed"} : score >= 0 ? std::pair<std::string, std::string>{name, fmt::format("{:.1f}%", score)} : std::pair<std::string, std::string>{"@" + name, "duel.score.none"};
+    };
+    a.Line("duel.score", {side("you", r.youFailed, r.you), side("her", r.herFailed, r.her)});
   }
   Status Tick(Actor& a, float dt) override {
     t += dt;
@@ -264,32 +261,21 @@ class DuelResult : public Intention {
       else a.LookAtPlayer(5);
       if (outcome == 2) {
         a.Face(Expression::Surprised, 0.5f, 2);
-        static char const* const none[] = {"eh? I didn't get to play... that one doesn't count!", "hmm, my sabers didn't work. no score for me~",
-                                           "that one doesn't count! again later?"};
-        if (!Voice::Play(Voice::Sound::DuelVoid)) Voice::Play(Voice::Sound::Pout);
-        a.Say(Fresh(none));
+        a.Line("duel.void");
       } else if (outcome < 0) {
         a.Face(teasing ? Expression::Smug : Expression::Joy, 0.9f, 3);
-        static char const* const tease[] = {"hehe~ I win!", "too easy~", "yay! I won! I won!"};
-        static char const* const kind[] = {"yay! that was fun!", "I won! but you were good too", "hehe, lucky me!"};
-        if (!Voice::Play(Voice::Sound::DuelWin) && !Voice::Play(Voice::Sound::Yay)) Voice::Play(Voice::Sound::Giggle);
-        a.Say(teasing ? Fresh(tease) : Fresh(kind));
+        a.Line(teasing ? "duel.won.tease" : "duel.won.kind");
       } else if (outcome > 0) {
         if (gracious) {
           a.Face(Expression::Joy, 0.6f, 3);
-          static char const* const good[] = {"you're really good!", "aww, you win. nice one!", "wow... okay, you win!"};
-          Voice::Play(Voice::Sound::DuelLose);
-          a.Say(Fresh(good));
+          a.Line("duel.lost");
         } else {
           a.Face(Expression::Angry, 0.5f, 3);
-          static char const* const sulk[] = {"hmph! again!", "mou... one more!", "that doesn't count! again!"};
-          if (!Voice::Play(Voice::Sound::Again)) Voice::Play(Voice::Sound::Pout);
-          a.Say(Fresh(sulk));
+          a.Line("duel.lost.sulk");
         }
       } else {
-        if (!Voice::Play(Voice::Sound::DuelDraw)) Voice::Play(Voice::Sound::Laugh);
+        a.Line("duel.draw");
         a.Face(Expression::Surprised, 0.6f, 1.5f);
-        a.Say("a draw?! hehe");
       }
     }
     if (pointFor > 0) {
@@ -338,12 +324,8 @@ void Duel::OneThingAtATime(Actor& a, char const* busyWith) {
   a.LookAtPlayer(3);
   a.Face(Expression::Joy, 0.5f, 2.5f);
   a.FaceMicro(MicroKind::BrowFlash);
-  Voice::Play(Voice::Sound::Giggle);
   std::string_view with = busyWith;
-  static char const* const photo[] = {"hehe, take your picture first~", "a nice picture first, okay~?"};
-  static char const* const song[] = {"this song first~ bow again after?", "hehe, this song first! bow again after it?"};
-  static char const* const other[] = {"one thing at a time~ bow again after?", "hehe, this first~ bow again after?"};
-  a.Say(phone ? Fresh(photo) : with == "hand-saber" || with == "pick-song" || with == "solo-ask" ? Fresh(song) : Fresh(other));
+  a.Line(phone ? "duel.busy.photo" : with == "hand-saber" || with == "pick-song" || with == "solo-ask" ? "duel.busy.song" : "duel.busy");
 }
 
 namespace {
@@ -362,29 +344,23 @@ class DuelPlaying : public Intention {
       bool there = len(flat(sub(a.Position(), spot))) < 0.35f;
       if (!there) a.WalkStraightTo(spot, DuelPlay::Yaw(), 1.3f);
       a.Face(Expression::Smug, 0.5f, 2);
-      static char const* const go[] = {"let's go! I won't lose~", "okay, here we go!", "you're going down~"};
-      Voice::Play(Voice::Sound::DuelStart);
-      a.Say(Fresh(go));
+      a.Line("duel.start");
     }
     if (!Duel::HerFailed()) failedFor = -1;
     else {
       if (failedFor < 0) {
         failedFor = 0, nextCheer = Rng::Range(5, 9), nextLook = 0;
         a.Face(Expression::Pout, 0.7f, 3);
-        if (!Voice::Play(Voice::Sound::Pout)) Voice::Play(Voice::Sound::Sad);
-        static char const* const out[] = {"aww, I'm out... you keep going!", "nooo, I failed~ finish it for me!", "hmph... I'm out. go go!"};
-        a.Say(Fresh(out));
+        a.Line("duel.out");
       }
       failedFor += dt;
       if (failedFor >= nextLook) nextLook = failedFor + 2.5f, a.LookAtPlayer(3);
       if (failedFor >= nextCheer) {
         nextCheer = failedFor + Rng::Range(8, 15);
         if (Rng::Chance(0.6f)) {
-          Voice::Play(Voice::Sound::Cheer);
+          a.Line("duel.cheer");
           a.Face(Expression::Joy, 0.6f, 2);
           DuelPlay::CheerPump();
-          static char const* const go[] = {"go go~!", "you can do it!", "keep going!", "nice!"};
-          a.Say(Fresh(go));
         }
       }
     }

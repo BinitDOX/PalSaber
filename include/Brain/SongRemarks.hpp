@@ -3,6 +3,8 @@
 #include <cmath>
 #include <cstdio>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace PalSaber::SongRemarks {
 
@@ -27,6 +29,7 @@ inline char const* ToString(Kind k) {
 struct Remark {
   Kind kind = Kind::Count;
   std::string line;
+  std::vector<std::pair<std::string, std::string>> vars;
   Mood mood = Mood::Relaxed;
   bool ok = false;
 };
@@ -53,7 +56,7 @@ inline char const* RankName(int r) {
   return r >= 0 && r <= 7 ? n[r] : "?";
 }
 
-inline Remark Choose(Facts const& f, Kind lastKind, std::string const& lastLine, float r1, float r2) {
+inline Remark Choose(Facts const& f, Kind lastKind, float r1) {
   Remark out;
   float w[(int)Kind::Count] = {}, total = 0;
   for (int k = 0; k < (int)Kind::Count; k++) {
@@ -69,33 +72,21 @@ inline Remark Choose(Facts const& f, Kind lastKind, std::string const& lastLine,
     kind = k;
     if ((roll -= w[k]) < 0) break;
   }
-  char buf[64];
-  std::string lines[3];
-  int n = 0;
-  auto add = [&](std::string s) { lines[n++] = std::move(s); };
+  auto is = [&](char const* line, Mood mood) { out.line = line, out.mood = mood; };
   switch ((Kind)kind) {
-    case Kind::Never: add("hm? you've never played this one?"); add("ooh, a new one for you~"); add("hm~ this one's new, isn't it?");
-      out.mood = Mood::Surprised; break;
-    case Kind::Once:
-      add(f.plays == 1 ? "hm, only played it once?" : "hm, only a couple of times?"); add("hm~ still new to you, huh");
-      out.mood = Mood::Relaxed; break;
-    case Kind::Lots:
-      snprintf(buf, sizeof buf, "whoa, %d times already~", f.plays);
-      add(buf); add("hehe, this one again~"); add("hehe~ you really like this one, huh");
-      out.mood = Mood::Joy; break;
-    case Kind::FullCombo: add("ooh, you full-combo'd this one!"); add("whoa, a full combo here~"); out.mood = Mood::Joy; break;
-    case Kind::HighRank:
-      snprintf(buf, sizeof buf, "ooh, an %s here~ not bad", RankName(f.rank));
-      add(buf); add("hm~ you're good at this one"); out.mood = Mood::Smug; break;
-    case Kind::Tough: add("hm, this one's tough for you, huh"); add("hm~ still fighting this one?"); out.mood = Mood::Relaxed; break;
-    case Kind::YouWin: add("hmph, you beat me on this one"); add("hmph... you're better here"); out.mood = Mood::Pout; break;
-    case Kind::SheWins: add("hehe, mine's higher here~"); add("hehe, mine beats yours here~"); out.mood = Mood::Smug; break;
-    case Kind::Tie: add("whoa, we're almost tied here!"); add("whoa, so close to mine~"); out.mood = Mood::Joy; break;
+    case Kind::Never: is("remark.never", Mood::Surprised); break;
+    case Kind::Once: is(f.plays == 1 ? "remark.once" : "remark.twice", Mood::Relaxed); break;
+    case Kind::Lots: is("remark.lots", Mood::Joy); break;
+    case Kind::FullCombo: is("remark.fc", Mood::Joy); break;
+    case Kind::HighRank: is("remark.rank", Mood::Smug); break;
+    case Kind::Tough: is("remark.tough", Mood::Relaxed); break;
+    case Kind::YouWin: is("remark.youwin", Mood::Pout); break;
+    case Kind::SheWins: is("remark.shewins", Mood::Smug); break;
+    case Kind::Tie: is("remark.tie", Mood::Joy); break;
     case Kind::Count: return out;
   }
-  int i = std::min(n - 1, (int)(r2 * (float)n));
-  if (n > 1 && lines[i] == lastLine) i = (i + 1) % n;
-  out.kind = (Kind)kind, out.line = lines[i], out.ok = true;
+  out.kind = (Kind)kind, out.ok = true;
+  out.vars = {{"n", std::to_string(f.plays)}, {"rank", RankName(f.rank)}};
   return out;
 }
 

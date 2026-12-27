@@ -74,11 +74,11 @@ class PickSong : public Intention {
     cancelBase = LevelPicker::CancelCount();
     MenuLaser::CancelPressed();
     if (a.Now().context != GameContext::Menu || !UiFree(false)) {
-      a.Say("...later");
+      a.Line("pick.later");
       return Enter(Step::Finish, 0.5f);
     }
     a.Face(Rng::Chance(0.5f) ? Expression::Joy : Expression::Smug, 0.7f, 2);
-    a.Say(Rng::Chance(0.5f) ? "my turn~" : "ooh, let me pick!");
+    a.Line("pick.ask");
     if (a.Now().posture == Posture::Seated) {
       a.StandUp();
       Enter(Step::GetUp);
@@ -116,7 +116,7 @@ class PickSong : public Intention {
           if (!MenuLaser::PlayerController(true, askHand)) askHand = add(a.PlayerHead(), v3(0.15f, -0.45f, 0.2f));
           a.LookAtPlayer(1.5f);
           a.Face(Expression::Joy, 0.8f, 1.5f);
-          a.Say("gimme~");
+          a.Line("pick.gimme");
         }
         break;
 
@@ -145,10 +145,10 @@ class PickSong : public Intention {
           } else if (ok) {
             StartCountdown(a);
           } else if (!TryNext(a)) {
-            StartGiveUp(a, "can't decide...");
+            StartGiveUp(a, "pick.cant");
           }
         } else if (t > kBrowseTimeout) {
-          StartGiveUp(a, "hmm...");
+          StartGiveUp(a, "pick.hmm");
         }
         break;
       }
@@ -168,7 +168,7 @@ class PickSong : public Intention {
         if ((checkTimer -= dt) <= 0 || t >= kCountdown) {
           checkTimer = 0.25f;
           if (!LevelPicker::Selected(pick)) {
-            StartGiveUp(a, "eh?");
+            StartGiveUp(a, "pick.eh");
             break;
           }
         }
@@ -178,12 +178,12 @@ class PickSong : public Intention {
             started = true;
             MenuLaser::ResetForMap();
             a.Face(Expression::Joy, 1, 3);
-            a.Say("let's go!");
+            a.Line("pick.go");
             a.Feel().mischief = std::max(0.0f, a.Feel().mischief - 0.2f);
             a.Feel().On(Feel::PickedASong, {});
             Enter(Step::Started);
           } else {
-            StartGiveUp(a, "huh, it won't start");
+            StartGiveUp(a, "pick.wont");
           }
         }
         break;
@@ -235,7 +235,7 @@ class PickSong : public Intention {
       a.StopHere();
       a.LookAtPlayer(2);
       a.Face(Expression::Joy, 0.6f, 1.5f);
-      a.Say(Rng::Chance(0.5f) ? "oh! for me?" : "ooh, what is it~?");
+      a.Line("pick.offered");
       Enter(Step::Finish, 0.3f);
       return false;
     }
@@ -247,7 +247,7 @@ class PickSong : public Intention {
   }
 
   void NeverMind(Actor& a) {
-    a.Say("oh, never mind");
+    a.Line("pick.nevermind");
     a.Face(Expression::Relaxed, 0.5f, 1.5f);
     Enter(Step::Finish, 0.8f);
   }
@@ -272,11 +272,11 @@ class PickSong : public Intention {
     MenuLaser::SetLaser(true);
     LevelPicker::Begin();
     a.Face(Expression::Joy, 0.9f, 1.5f);
-    a.Say(holds ? "then I'll pick!" : "hehe, mine now");
+    a.Line(holds ? "pick.then" : "pick.mine");
     if (openOne) {
       return StartCountdown(a);
     }
-    if (!TryNext(a)) StartGiveUp(a, "hmm, nothing to pick?");
+    if (!TryNext(a)) StartGiveUp(a, "pick.none");
   }
 
   void StartCountdown(Actor& a) {
@@ -285,7 +285,7 @@ class PickSong : public Intention {
     checkTimer = 0;
     a.LookAtPlayer(1.2f);
     a.Face(Expression::Joy, 0.6f, 0);
-    a.Say(pick.reason.empty() ? "this one!" : pick.reason + "!");
+    a.Line(pick.line);
   }
 
   bool TryNext(Actor& a) {
@@ -308,7 +308,7 @@ class PickSong : public Intention {
       if (ok) {
         result = r;
         Enter(Step::Browse);
-        a.Say("hmm...");
+        a.Line("pick.look");
         return true;
       }
     }
@@ -333,7 +333,7 @@ class PickSong : public Intention {
     OwnCancel();
     MenuLaser::Reset();
     a.Face(Expression::Angry, 0.6f, 2.2f);
-    a.Say(Rng::Chance(0.5f) ? "hmph..." : "fine, fine");
+    a.Line("pick.cancelled");
     a.LookAtPlayer(2);
     a.Feel().On(Feel::SongPickFight, {});
     Enter(Step::Pout);
@@ -343,7 +343,7 @@ class PickSong : public Intention {
     OwnCancel();
     MenuLaser::Reset();
     a.Face(Expression::Sad, 0.5f, 2);
-    a.Say(line);
+    a.Line(line);
     a.LookAtPlayer(1.5f);
     Enter(Step::GiveUp);
   }

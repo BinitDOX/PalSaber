@@ -87,10 +87,7 @@ bool Brain::AnswerCall(Actor& actor, float dt, float time) {
     actor.Face(Expression::Joy, 0.5f, 2);
     actor.FaceMicro(MicroKind::BrowFlash);
     if (!call.said) {
-      static char const* const lines[] = {"oh! one sec~", "ooh, wait wait~", "ah, just a moment~"};
-      static int last = -1;
-      int k = Rng::RangeInt(0, 2);
-      actor.Say(lines[last = k == last ? (k + 1) % 3 : k]);
+      actor.Line("busy.wait");
     }
     Guard("WrapUp " + at, [&] { current->WrapUp(actor); });
     return false;

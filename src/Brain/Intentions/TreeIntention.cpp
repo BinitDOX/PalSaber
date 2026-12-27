@@ -16,10 +16,6 @@ namespace {
 using namespace M;
 
 bool Dry() { return Characters::For(getPluginConfig().Character.GetValue()).manner == Characters::Manner::Dry; }
-constexpr char const* kPretty[2][4] = {{"hehe, so pretty~", "hm~ hmm~ so sparkly", "ooh, i love our tree~", "hehe, there! perfect~"},
-                                       {"hm. looks good.", "hm. not bad at all.", "hm... better.", "heh. it's kind of nice."}};
-constexpr char const* kYou[2][4] = {{"hehe, it jingles~", "ooh, pretty~!", "hehe, again, again!", "hm? hehe~"},
-                                    {"hm. nice sound.", "hm? having fun?", "heh.", "hm. careful with it."}};
 float YawTo(V3 from, V3 to) { return std::atan2(to.x - from.x, to.z - from.z) * RAD; }
 void Pleased(Actor& a, float seconds) {
   if (Dry()) a.Face(Rng::Chance(0.5f) ? Expression::Smug : Expression::Joy, Rng::Range(0.4f, 0.55f), seconds);
@@ -127,9 +123,7 @@ class TreeVisit : public Intention {
     Next(Phase::Speak, "speaking");
     Pleased(a, 2.4f);
     if (a.Now().sinceLookedAt < 3) a.LookAtPlayer(1.0f);
-    int i = Rng::RangeInt(0, 3);
-    if (!done && i == 3) i = 0;
-    if (Rng::Chance(0.85f)) a.Say(kPretty[Dry()][i]);
+    if (Rng::Chance(0.85f)) a.Line(done ? "tree.pretty.done" : "tree.pretty");
   }
   Phase phase = Phase::Walk;
   bool on = false;
@@ -163,7 +157,7 @@ class TreeTouch : public Intention {
     if (t > 1.1f && !said) {
       said = true;
       a.LookAtPlayer(1.6f);
-      if (Rng::Chance(0.8f)) a.Say(kYou[Dry()][Rng::RangeInt(0, 3)]);
+      if (Rng::Chance(0.8f)) a.Line("tree.touched");
     }
     return t < 2.7f ? Status::Running : Status::Done;
   }

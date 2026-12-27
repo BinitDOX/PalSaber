@@ -195,8 +195,7 @@ class PomPom : public Intention {
     a.AnimSpeed(1);
     a.LookAtPlayer(3);
     a.Face(Expression::Joy, 0.9f, 3);
-    if (!inMenu) Voice::Cheer(Voice::Moment::Some);
-    a.Say(inMenu ? "you did it!" : Rng::Chance(0.5f) ? "go go!" : "let's go!");
+    if (inMenu || !Voice::Cheer(Voice::Moment::Some) || !Lines::OwnClips()) a.Line(inMenu ? "pompom.menu" : "pompom.song");
     look = 2;
     jumping = false;
     phase = Phase::Out;

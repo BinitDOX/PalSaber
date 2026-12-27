@@ -113,7 +113,7 @@ void CompanionState::ContinuePat(float dt, V3 p, V3 headPos) {
     if (!patFake) HandHaptics::Accent(patWith);
     mood.On(Feel::HeadRubBliss, personality, CurrentPersonality().patJoy);
     memory.affection = mood.affection;
-    Say(Rng::Chance(0.5f) ? "ehehe~ more..." : "mmm~");
+    Line("pat.more");
   } else if (patBliss && rub < 0.4f) {
     patBliss = false;
     patNext = 5;

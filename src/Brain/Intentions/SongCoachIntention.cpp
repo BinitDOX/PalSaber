@@ -167,7 +167,7 @@ class SongCoachIntention : public Intention {
         if (!said && t > 0.4f) {
           said = true;
           offered = true;
-          a.Say(SC::Line(sug, map, Rng::Range(0.0f, 0.999f), lastLine));
+          a.Line(sug.stepUp ? "coach.stepup" : "coach.try", {{"from", SC::DiffName(sug.fromDiff)}, {"to", SC::DiffName(map.diff)}});
           a.Face(Expression::Joy, 0.7f, 3.0f);
           if (Rng::Chance(0.5f)) a.FaceMicro(MicroKind::BrowFlash);
         }
@@ -283,7 +283,7 @@ class SongCoachIntention : public Intention {
     LP::StopSelect();
     result.reset();
     Note(std::string("player moved (") + lastWhy + "): stopped");
-    a.Say(Rng::Chance(0.5f) ? "oh! go ahead~" : "ah, sorry~ your turn");
+    a.Line("coach.yours");
     a.Face(Expression::Joy, 0.4f, 1.5f);
     a.LookAtPlayer(1.5f);
     HandOver(a);
@@ -292,7 +292,7 @@ class SongCoachIntention : public Intention {
     declined.insert(KeyOf(map));
     nextAllowed = Clock() + Rng::Range(3600.0f, 7200.0f);
     Note(std::string("not now (") + why + ")");
-    a.Say(Rng::Chance(0.5f) ? "hehe, okay~ another time" : "mm, okay~ whenever you want");
+    a.Line("coach.no");
     a.Face(Expression::Relaxed, 0.5f, 2.0f);
     if (putBack) return HandOver(a);
     if (mine) LP::End();
@@ -340,7 +340,7 @@ class SongCoachIntention : public Intention {
     mine = true;
     MenuLaser::SetLaser(true);
     laser = true;
-    a.Say(Rng::Chance(0.5f) ? "hm~ let me show you something" : "ooh, I have an idea~");
+    a.Line("coach.idea");
     Enter(Step::Select);
   }
   void Aim(Actor& a, float dt) {
@@ -359,7 +359,7 @@ class SongCoachIntention : public Intention {
 
   static inline float nextAllowed = -1e9f;
   static inline std::set<std::string> declined;
-  static inline std::string last, lastLine;
+  static inline std::string last;
   Step step_ = Step::Finish;
   float t = 0, checkTimer = 0, gazeTimer = 0, refAt = 0;
   int backBase = 0, starts = 0, yourTop = -1;

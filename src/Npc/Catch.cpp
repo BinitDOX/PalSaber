@@ -14,6 +14,7 @@
 #include "Npc/Confetti.hpp"
 #include "Npc/Content.hpp"
 #include "Npc/HandHaptics.hpp"
+#include "Npc/HeadNo.hpp"
 #include "Npc/Photos.hpp"
 #include "Npc/RpsPump.hpp"
 #include "Npc/WaterBottle.hpp"
@@ -70,6 +71,7 @@ Her her = Her::Idle;
 float t = 0;
 bool playing = false, joined = false, wantsHer = false, over = false, fetch = false;
 float waitingToJoin = 0;
+HeadNo headNo;
 bool herIdea = false, youLooked = false;
 bool declined = false;
 bool invited = false;
@@ -126,9 +128,6 @@ struct Swing {
   bool sounded = false;
   bool Moving() const { return std::abs(lean.x) > 0.004f || std::abs(side.x) > 0.004f || std::abs(twist.x) > 0.5f || std::abs(dip.x) > 0.003f || std::abs(lean.v) > 0.03f; }
 } swing;
-
-template <size_t N>
-char const* Pick(char const* const (&lines)[N]) { return lines[Rng::RangeInt(0, (int)N - 1)]; }
 
 void Sound(char const* name, Voice::Sound otherwise) {
   Voice::Sound s;
@@ -290,25 +289,24 @@ void TurnedDown(Actor& a, char const* how, float weight) {
   switch (sulk) {
     case Sulk::Looks:
       a.Face(Expression::Sad, 0.6f, 3.2f);
-      a.Say("aww... okay");
+      a.Line("catch.no");
       break;
     case Sulk::Pouts:
       a.Face(Expression::Angry, 0.5f, 3.2f);
-      a.Say(refusals >= 3 ? "hmph! I won't ask again" : "mou...");
+      a.Line(refusals >= 3 ? "catch.no.never" : "catch.no.pout");
       break;
     case Sulk::Sighs:
       a.Face(Expression::Sad, 0.4f, 3);
       a.CloseEyes(0.8f);
-      Voice::Play(Voice::Sound::Sigh);
-      a.Say("...maybe later");
+      a.Line("catch.no.sigh");
       break;
     case Sulk::Shrugs:
       a.Face(Expression::Relaxed, 0.5f, 2.5f);
-      a.Say("okay, another time");
+      a.Line("catch.no.okay");
       break;
     case Sulk::Alone:
       a.Face(Expression::HalfLidded, 0.5f, 4);
-      a.Say("fine, I'll play by myself~");
+      a.Line("catch.no.self");
       break;
   }
   Set(Her::Sulk);
@@ -340,22 +338,19 @@ void Caught(Actor& a, bool herCatch) {
   switch (mark) {
     case Mark::Ten:
       a.Face(Expression::Joy, 0.9f, 2.5f);
-      a.Say("ten! nice~");
+      a.Line("catch.ten");
       Enjoys(a, "ten in a row", 0.05f, 0.008f, true);
-      Voice::Play(Voice::Sound::Yay);
       break;
     case Mark::TwentyFive:
       a.Face(Expression::Joy, 1, 3);
       a.FaceMicro(MicroKind::BrowFlash, 1);
-      a.Say("twenty-five!! we're good at this");
-      Voice::Play(Voice::Sound::Yay);
+      a.Line("catch.twentyfive");
       m.On(Feel::Rally25, persona);
       Enjoys(a, "twenty-five in a row", 0.07f, 0.012f, true);
       break;
     case Mark::Fifty:
       a.Face(Expression::Surprised, 0.7f, 1);
-      a.Say("fifty?! don't drop it now!");
-      Voice::Play(Voice::Sound::Laugh);
+      a.Line("catch.fifty");
       m.On(Feel::Rally50, persona);
       Enjoys(a, "fifty in a row", 0.10f, 0.018f, true);
       break;
@@ -368,15 +363,14 @@ void Caught(Actor& a, bool herCatch) {
     case Mark::Record:
       Enjoys(a, "a new record", 0.05f, 0.008f, true);
       a.Face(Expression::Joy, 1, 2.5f);
-      a.Say("a new record! yay!");
-      Voice::Play(Voice::Sound::Yay);
+      a.Line("catch.record");
       break;
     case Mark::None:
       if (herCatch && Rng::Chance(0.12f)) {
         a.Face(Expression::Joy, Rng::Range(0.4f, 0.8f), 1.5f);
       } else if (!herCatch && Rng::Chance(0.1f)) {
         a.Face(Expression::Joy, 0.6f, 1.2f);
-        a.Say(Rng::Chance(0.5f) ? "nice catch!" : "ooh!");
+        a.Line("catch.nice");
       }
       break;
   }
@@ -390,11 +384,11 @@ bool Hurt(Actor& a, V3 spot, V3 herHead, Q bodyRot, float speed, bool onHead, bo
   if (!hard) {
     if (saw) {
       a.Face(Expression::Joy, 0.5f, 1.5f);
-      a.Say(Rng::Chance(0.5f) ? "oops~" : "ah- missed it");
+      a.Line("catch.dropped");
     } else {
       a.Face(Expression::Surprised, 0.7f, 1.0f);
       a.FaceMicro(MicroKind::BrowFlash, 1);
-      a.Say("huh?!");
+      a.Line("catch.huh");
       sore += 0.4f;
     }
     return false;
@@ -403,13 +397,10 @@ bool Hurt(Actor& a, V3 spot, V3 herHead, Q bodyRot, float speed, bool onHead, bo
   sore += saw ? 1.0f : 1.3f;
   bool enough = sore >= 2.6f;
   bool laughs = !enough && Rng::Chance(std::clamp(0.2f + 0.6f * m.valence + 0.2f * m.mischief - 0.3f * before, 0.0f, 0.85f));
-  Sound("ouch", Voice::Sound::Gasp);
+  a.Line(enough ? "catch.hit.enough" : before > 1 ? "catch.hit.again" : laughs ? "catch.hit.laugh" : "catch.hit.sulk");
   a.CloseEyes(0.35f);
   a.HeadTilt(onHead ? 9.0f : 4.0f, Rng::Chance(0.5f) ? 6.0f : -6.0f, 0.5f);
   a.Face(laughs ? Expression::Joy : enough || before > 1 ? Expression::Angry : Expression::Sad, laughs ? 0.7f : 0.6f, enough ? 5.0f : 3.0f);
-  static char const* const funny[] = {"ow! haha, hey!", "ouch! hehe, just you wait"};
-  static char const* const sulky[] = {"ow...", "ouch! that hurt...", "ow! gently!"};
-  a.Say(enough ? "that's enough! I'm not playing with you" : before > 1 ? "mou! softer!" : laughs ? Pick(funny) : Pick(sulky));
   float worse = std::min(2.2f, 1 + before);
   Feels(a, saw ? "hit by the ball" : "hit by the ball while not looking", (laughs ? -0.02f : -0.05f) * worse, before < 0.5f ? -0.002f : -0.006f * worse);
   if (enough) {
@@ -533,7 +524,7 @@ void WatchYou(Actor& a, Input const& in, bool atHer, float dt) {
   away = 0;
   a.LookAtPlayer(1.5f);
   a.Face(Expression::Relaxed, 0.5f, 2);
-  a.Say(Rng::Chance(0.6f) ? "okay, later~" : "enough? okay, later~");
+  a.Line("catch.later");
 }
 
 void StepHer(Actor& a, Body& body, UnityEngine::Transform* self, Input const& in, Frame const& f, float dt) {
@@ -591,6 +582,11 @@ void StepHer(Actor& a, Body& body, UnityEngine::Transform* self, Input const& in
     seenFor = 0;
   }
 
+  if (playing && joined && herIdea && !playedAlong && where != Where::Air && her != Her::TakeOut && her != Her::Rub && her != Her::Sulk &&
+      headNo.Said(in.yourHead, in.yourForward, in.herHead, dt)) {
+    a.LookAtPlayer(2.5f);
+    TurnedDown(a, "player declined by head shake", 0.5f);
+  }
   switch (her) {
     case Her::Idle:
       if (joined && playing && still && (where == Where::Yours || (where == Where::Air && !byHer && !planned))) {
@@ -611,6 +607,7 @@ void StepHer(Actor& a, Body& body, UnityEngine::Transform* self, Input const& in
         Set(Her::Idle);
       } else if (herIdea && !youLooked) {
         Set(Her::Show);
+        headNo.Reset();
         calls = 0, calledAt = -9;
       } else {
         Set(Her::Hold);
@@ -626,10 +623,8 @@ void StepHer(Actor& a, Body& body, UnityEngine::Transform* self, Input const& in
       if (t - calledAt > 3.2f && calls < 4) {
         calledAt = t;
         a.Face(Expression::Joy, 0.75f, 2.5f);
-        static char const* const first[] = {"hey~! catch?", "want to play catch?", "look what I've got~"};
-        static char const* const again[] = {"over here~!", "heeey~", "catch! come on~"};
         Sound("call", Voice::Sound::Hm);
-        a.Say(calls == 0 ? Pick(first) : Pick(again));
+        a.Line(calls == 0 ? "catch.call" : "catch.call.again");
         calls++;
       }
       if (youLook && t > 0.6f) {
@@ -655,8 +650,7 @@ void StepHer(Actor& a, Body& body, UnityEngine::Transform* self, Input const& in
         trickYaw = self->get_eulerAngles().y;
         Set(Her::Trick);
         a.Face(Expression::Joy, 1, 9);
-        Voice::Play(Voice::Sound::Yay);
-        a.Say("A HUNDRED!! watch this!");
+        a.Line("catch.hundred");
       } else if (t > wait && youLook && still && standing && in.herArms && !in.hand[0].busy && !in.hand[1].busy) {
         Set(Her::WindUp);
         WindsUp(a, in);
@@ -687,8 +681,7 @@ void StepHer(Actor& a, Body& body, UnityEngine::Transform* self, Input const& in
         Set(Her::Hold);
         wait = Rng::Range(1.1f, 1.6f);
         a.Face(Expression::Joy, 0.9f, 1.8f);
-        Voice::Play(Voice::Sound::Giggle);
-        a.Say("hehe, got you~");
+        a.Line("catch.gotyou");
       } else {
         Throw(a, in);
         Set(Her::Follow);
@@ -736,8 +729,7 @@ void StepHer(Actor& a, Body& body, UnityEngine::Transform* self, Input const& in
         clearFor = 0.3f;
         Missed("companion");
         a.Face(Expression::Surprised, 0.6f, 0.8f);
-        static char const* const lines[] = {"ah-! so close", "oops!", "eek, too fast!"};
-        a.Say(Pick(lines));
+        a.Line("catch.missed");
         Set(Her::Idle);
       }
       break;
@@ -817,13 +809,12 @@ void StepHer(Actor& a, Body& body, UnityEngine::Transform* self, Input const& in
           where = Where::Hers, heldOff = v3(0, 0, 0), easeIn = true;
           self->set_rotation(euler(0, trickYaw, 0));
           Party(add(in.herHead, v3(0, 0.35f, 0)));
-          Voice::Play(Voice::Sound::Laugh);
-          a.Say("yaaay!!");
+          a.Line("catch.hundred.yay");
         }
         if (t < land + 0.7f) aim(r, add(mul(front, 0.2f), v3(0, 0.30f, 0)), up, front, 12);
         else if (!dancing && a.HasAnim("Dance_Loop")) dancing = true, a.Loop("Dance_Loop", 0.4f);
         if (t > land + (dancing ? 6.2f : 1.2f)) {
-          a.Say("okay, again!");
+          a.Line("catch.again");
           Set(Her::Hold);
           wait = 1.1f;
         }
@@ -961,7 +952,7 @@ void StepYours(Actor& a, Input const& in, V3 herTorso, float dt) {
         TurnedDown(a, "offered ball put away", 1);
       } else {
         a.Face(Expression::Joy, 0.6f, 2.5f);
-        a.Say(playedAlong ? "that was fun! again soon~" : "okay~");
+        a.Line(playedAlong ? "catch.over.fun" : "catch.over");
         EndGame("player put ball away");
       }
       break;
@@ -987,7 +978,7 @@ void StepYours(Actor& a, Input const& in, V3 herTorso, float dt) {
         a.LookAtPlayer(2);
         a.ShakeHead(1.0f);
         a.Face(Expression::Angry, 0.45f, 2.5f);
-        a.Say("hmph! no");
+        a.Line("catch.refuse");
       }
     } else if (Tired::Ask(a, "catch") == Tired::Answer::TooTired) {
       declined = true;
@@ -997,7 +988,7 @@ void StepYours(Actor& a, Input const& in, V3 herTorso, float dt) {
     }
   }
   if (playing && joined && holdingFor > 30) {
-    a.Say("hm... later, then~");
+    a.Line("catch.refuse.later");
     EndGame("ball held > 30 s");
   }
 }
@@ -1034,7 +1025,7 @@ void StepBall(Actor& a, UnityEngine::Transform* self, Input const& in, float dt)
       yourMisses++;
       pace.YouMissed();
       Missed("player");
-      if (playing && Rng::Chance(0.4f)) a.Say(Rng::Chance(0.5f) ? "almost!" : "whoops~");
+      if (playing && Rng::Chance(0.4f)) a.Line("catch.almost");
     } else {
       Missed(planned ? "companion" : "player");
     }
@@ -1047,7 +1038,7 @@ void StepBall(Actor& a, UnityEngine::Transform* self, Input const& in, float dt)
   if (!playing || !joined || lain < kLieFor || fetch || her != Her::Idle || a.Moving()) return;
   if (yourMisses >= 3 && outFor[0] <= 0 && outFor[1] <= 0) {
     if (herIdea && !playedAlong) return TurnedDown(a, "three balls missed", 1);
-    a.Say("let's stop here~");
+    a.Line("catch.stop");
     return EndGame("three balls missed");
   }
   V3 p = flat(ball.pos), you = flat(in.yourHead);
@@ -1177,6 +1168,7 @@ void Joins(bool idea) {
   gaveWay = false, youIn = !idea || where == Where::Yours;
   over = fetch = youLooked = hundred = wantsHer = false;
   herIdea = idea;
+  headNo.Reset();
   away = 0;
   if (!idea) return;
   playedAlong = false;

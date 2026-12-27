@@ -609,6 +609,7 @@ struct Cand {
   std::string reason;
   bool wildcard = false;
   float plays = 0;
+  char const* line = "pick.this";
 };
 }
 
@@ -652,17 +653,17 @@ std::vector<Pick> Candidates(int max) {
         if (days >= 0) c.weight += 1.5f * (float)std::exp(-days / 7.0);
         if (st->last && now - st->last < kJustPlayedSeconds) {
           c.weight *= 0.15f;
-          c.reason = "again?";
+          c.reason = "again?", c.line = "pick.this.again";
         } else if (days >= 0 && days <= 3) {
-          c.reason = "you played this recently";
+          c.reason = "you played this recently", c.line = "pick.this.recent";
         } else if (st->fav && plays < 3) {
-          c.reason = "one of your favourites";
+          c.reason = "one of your favourites", c.line = "pick.this.favourite";
         } else if (plays >= 5) {
-          c.reason = "you play this a lot";
+          c.reason = "you play this a lot", c.line = "pick.this.often";
         } else if (st->fav) {
-          c.reason = "one of your favourites";
+          c.reason = "one of your favourites", c.line = "pick.this.favourite";
         } else {
-          c.reason = "you've played this before";
+          c.reason = "you've played this before", c.line = "pick.this.before";
         }
         familiar.push_back(c);
         bool longAgo = days > kWhileDays || (days < 0 && plays > 0 && logAgeDays >= kHistoryTrustDays);
@@ -704,7 +705,7 @@ std::vector<Pick> Candidates(int max) {
       p.levelId = c.id;
       if (level->songName) p.songName = SongName::Cut(static_cast<std::string>(level->songName));
       if (level->songAuthorName) p.author = SongName::Cut(static_cast<std::string>(level->songAuthorName));
-      p.reason = c.reason;
+      p.reason = c.reason, p.line = c.line;
       p.wildcard = c.wildcard;
       p.plays = (int)std::lround(c.plays);
       p.weight = c.weight;

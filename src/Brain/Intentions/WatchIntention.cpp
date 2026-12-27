@@ -228,7 +228,7 @@ class Watch : public Intention {
     a.Face(Expression::Sad, 1, 5);
     a.LookAtPlayer(5);
     a.HeadTilt(12, 0, 2.5f);
-    a.Say("aww");
+    a.Line("watch.aww");
   }
 
   bool Warn(Actor& a, Song::Now const& s, float dt) {
@@ -251,7 +251,7 @@ class Watch : public Intention {
       warnMisses = -1;
       warning = true;
       if (part.voiced) {
-        a.Say(Rng::Chance(0.5f) ? "careful!" : "here it comes!");
+        a.Line("watch.hard");
       }
       return true;
     }
@@ -273,12 +273,12 @@ class Watch : public Intention {
       a.FaceMicro(MicroKind::BrowFlash);
       a.LookAtPlayer(2);
       if (Rng::Chance(0.5f)) {
-        a.Say(Rng::Chance(0.5f) ? "phew!" : "you did it!");
+        a.Line("watch.phew");
       }
     } else {
       a.Face(Expression::Sad, 0.45f, 2);
       a.LookAtPlayer(1.5f);
-      if (Rng::Chance(0.3f)) a.Say("aww, nearly");
+      if (Rng::Chance(0.3f)) a.Line("watch.nearly");
     }
     return true;
   }

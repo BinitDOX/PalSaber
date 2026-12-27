@@ -84,9 +84,9 @@ class ReadSong : public Intention {
       f.yours = y.plays > 0 ? 100.0f * (float)y.highScore / (float)e.best.most : 0;
       if (f.yours > 100) f.yours = 0;
     }
-    remark = SR::Choose(f, lastKind, lastLine, Rng::Range(0.0f, 0.999f), Rng::Range(0.0f, 0.999f));
+    remark = SR::Choose(f, lastKind, Rng::Range(0.0f, 0.999f));
     if (!remark.ok) return Done(a, song, "nothing to say");
-    lastKind = remark.kind, lastLine = remark.line;
+    lastKind = remark.kind;
     you.Start(PoseOf(false), PoseOf(true));
     refAt = Clock();
     if (a.Now().posture == Posture::Seated) {
@@ -193,7 +193,7 @@ class ReadSong : public Intention {
   }
   void Stop(Actor& a) {
     pointing = false;
-    a.Say("oh~");
+    a.Line("remark.stop");
     a.LookAtPlayer(1.2f);
     Done(a, song, Said() + " | player moved (" + lastWhy + ")");
   }
@@ -219,7 +219,7 @@ class ReadSong : public Intention {
       case SR::Mood::Surprised: a.Face(Expression::Surprised, 0.45f, 1.5f); break;
       case SR::Mood::Relaxed: a.Face(Expression::Relaxed, 0.45f, 2.5f); break;
     }
-    a.Say(remark.line);
+    a.Line(remark.line, remark.vars);
     said = true;
   }
   std::string Said() const { return std::string(SR::ToString(remark.kind)) + ": " + remark.line; }
@@ -233,7 +233,7 @@ class ReadSong : public Intention {
   }
 
   static inline float nextAllowed = -1e9f;
-  static inline std::string lastReadKey, lastLine;
+  static inline std::string lastReadKey;
   static inline SR::Kind lastKind = SR::Kind::Count;
   static inline std::string shownKey;
   static inline float shownSince = 0;

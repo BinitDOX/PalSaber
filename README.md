@@ -2,10 +2,15 @@
 
 Companion mod for Beat Saber on Meta Quest. Adds an animated character to the menu and to gameplay.
 
-- **Current version:** 1.0.0
+- **Current version:** 1.0.1
 - **Compatible Beat Saber version:** 1.40.8
 
 ![Cover](cover.png)
+
+## Video
+
+https://github.com/user-attachments/assets/9059de5f-184f-4f3e-9a1c-41cb5d89e1b5
+
 
 ## Screenshots
 

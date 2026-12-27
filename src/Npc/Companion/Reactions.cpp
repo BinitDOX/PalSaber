@@ -59,20 +59,20 @@ void CompanionState::OnSongEvent(Song::Event e, int value) {
         recentMisses = 0;
         if (!WantsToReact(0.6f)) break;
         Face(Rng::Chance(0.3f) ? Expression::Scared : Expression::Surprised, 0.9f, 1.2f);
-        Say(Rng::Chance(0.5f) ? "ah-" : "careful!");
+        Line("react.near");
       }
       break;
     case E::BombHit:
       if (!WantsToReact(0.5f)) break;
       Face(Rng::Chance(0.5f) ? Expression::Scared : Expression::Surprised, 1, 1.2f);
-      Say("eek");
+      Line("react.bomb");
       break;
     case E::ComboBreak:
       if (ComboHype::LongBreak(value, MapNotes()) && MayHype() && Rng::Chance(std::min(0.9f, 0.6f + 0.3f * CurrentPersonality().reactToPlay))) {
         ComboBroke(value);
       } else if (value >= 50 && WantsToReact(std::min(0.9f, 0.3f + value / 300.0f))) {
         Face(value >= 150 && Rng::Chance(0.4f) ? Expression::Scared : Expression::Sad, 0.7f, 1.5f);
-        Say("aww");
+        Line("react.lost");
       }
       milestone = 0;
       break;
@@ -85,7 +85,7 @@ void CompanionState::OnSongEvent(Song::Event e, int value) {
       world.sinceSongEnded = 0;
       mood.On(Feel::SongFailed, personality);
       Face(Expression::Sad, 0.9f, 4);
-      Say("...");
+      Line("react.quiet");
       HighFive::SongEnded(*this, false);
       break;
     case E::Finished: {
@@ -113,7 +113,7 @@ void CompanionState::OnSongEvent(Song::Event e, int value) {
       mood.On(fc ? Feel::FullCombo : Feel::SongCleared, personality);
       Cheer(fc ? 1.0f : 0.6f);
       auto remark = HerScores::Remark();
-      Say(!remark.empty() ? remark : fc ? "full combo!!" : "nice!");
+      Line(remark ? remark : fc ? "cleared.fc" : "cleared");
       break;
     }
     case E::Quit:
@@ -203,7 +203,7 @@ void CompanionState::UpdatePassage(float dt) {
   }
 }
 
-void CompanionState::Cheer(float strength, Voice::Moment words, std::string const* say) {
+void CompanionState::Cheer(float strength, Voice::Moment words, int count) {
   if (Spectator::Tense()) return;
   if (Singing::Now()) return mood.On(Feel::Cheered, personality, strength);
   Face(Expression::Joy, std::min(1.0f, 0.6f + 0.4f * strength), 2);
@@ -219,17 +219,12 @@ void CompanionState::Cheer(float strength, Voice::Moment words, std::string cons
     waveLength = 0.9f + 0.6f * strength;
   }
   if (!playing && !seated && strength > 0.8f && !motion.Busy() && HasAnim("Yes")) Once("Yes", 0.2f);
-  if (say) {
-    Say(*say);
+  if (count) {
+    Line(ComboHype::CountLine(count), {{"n", std::to_string(count)}});
     mood.On(Feel::Cheered, personality, strength);
     return;
   }
-  Voice::Cheer(words);
-  static char const* const cheers[] = {"go go!", "nice!", "haha!", "whoa!", "let's go!", "yay!", "yeah!"};
-  static int lastCheer = -1;
-  int line = Rng::RangeInt(0, strength >= 0.95f ? 6 : 4);
-  if (line == lastCheer) line = (line + 1) % 5;
-  Say(cheers[lastCheer = line]);
+  if (!Voice::Cheer(words) || !Lines::OwnClips()) Line(strength >= 0.95f ? "cheer.big" : "cheer");
   mood.On(Feel::Cheered, personality, strength);
 }
 
@@ -247,12 +242,11 @@ bool CompanionState::MayHype() const {
 void CompanionState::CountCombo(int combo, bool test) {
   comboCountAgo = 0;
   cheerCooldown = Rng::Range(5, 8);
-  std::string line = ComboHype::CountLine(combo);
-  Cheer(combo >= 200 ? 1.0f : 0.8f, Voice::Moment::Milestone, &line);
+  Cheer(combo >= 200 ? 1.0f : 0.8f, Voice::Moment::Milestone, combo);
 }
 void CompanionState::ComboBroke(int broken, bool test) {
   Face(Rng::Chance(0.5f) ? Expression::Scared : Expression::Sad, 0.85f, 1.0f);
-  Say(ComboHype::WinceLine(Rng::RangeInt(0, 99), comboWince));
+  Line("combo.broke");
   comboShakeIn = ComboHype::kShakeOffAfter;
   reactCooldown = std::max(reactCooldown, 3.0f);
 }
@@ -263,7 +257,7 @@ void CompanionState::UpdateComboHype(float dt) {
   if (!MayHype()) return;
   ShakeHead(0.9f);
   Face(Expression::Joy, 0.6f, 2.0f);
-  Say(ComboHype::ShakeOffLine(Rng::RangeInt(0, 99), comboShake));
+  Line("combo.shakeoff");
 }
 
 void CompanionState::UpdatePointing(float dt) {
@@ -484,7 +478,7 @@ void CompanionState::OnBeckon(int outcome) {
       bool stays = free && !withYours && !FloorSit::Active() && cur != "rest-with-you";
       Face(Expression::Joy, 0.6f, 1.5f);
       HeadTilt(0, Rng::Chance(0.5f) ? 10.0f : -10.0f, 1.2f);
-      Say("I'm right here~");
+      Line("come.already");
       if (stays) brain.YouCall({"a beckon", "come-here", nullptr, [](Actor const& a) { return a.Now().context == GameContext::Menu; }, true});
       return;
     }
@@ -493,7 +487,7 @@ void CompanionState::OnBeckon(int outcome) {
     }
     if (!free) {
       Face(Expression::Relaxed, 0.4f, 1.5f);
-      Say(Rng::Chance(0.5f) ? "hm?" : "busy~");
+      Line("come.busy");
       return;
     }
     float come = (0.35f + 0.45f * mood.affection + 0.25f * (mood.valence - 0.5f) + 0.1f * mood.arousal -
@@ -513,25 +507,25 @@ void CompanionState::OnBeckon(int outcome) {
     case 0:
       if (cur == "hand-saber") brain.ForceNext("come-here");
       else brain.YouCall({"a beckon", "come-here",
-                     [](Actor& a, char const*) { a.Face(Expression::Relaxed, 0.4f, 1.5f), a.Say(Rng::Chance(0.5f) ? "hm?" : "busy~"); },
+                     [](Actor& a, char const*) { a.Face(Expression::Relaxed, 0.4f, 1.5f), a.Line("come.busy"); },
                      [](Actor const& a) { return a.Now().context == GameContext::Menu; }, true});
       Face(Expression::Joy, 0.6f, 1.5f);
-      Say(Rng::Chance(0.5f) ? "coming~" : "okay!");
+      Line("come.yes");
       break;
     case 1:
       ShakeHead(Rng::Range(0.8f, 1.1f));
       Face(Expression::Joy, 0.6f, 1.8f);
-      Say(Rng::Chance(0.5f) ? "nope~" : "mm-mm~");
+      Line("come.no");
       break;
     case 2:
       Face(Expression::Angry, 0.55f, 2.2f);
       HeadTilt(-3, Rng::Chance(0.5f) ? 8.0f : -8.0f, 1.8f);
-      Say("mou...");
+      Line("come.no.pout");
       mood.On(Feel::BeckonedWhileGrumpy, personality);
       break;
     default: {
       Face(Expression::Joy, 0.7f, 2.2f);
-      Say("you come here!");
+      Line("come.no.you");
       bool armsFree = patHeadLeft <= 0 && waveTime < 0 && pointFresh <= 0 && pointNow[0] < 0.01f &&
                       pointNow[1] < 0.01f && !SaberPlayDriver::ArmBusy() && !HandOver::ArmBusy() &&
                       stare.Active() == StareReactor::Kind::None;

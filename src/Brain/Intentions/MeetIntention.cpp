@@ -70,7 +70,7 @@ class Meet : public Intention {
       a.HeadTilt(0, Rng::Chance(0.5f) ? 10.0f : -10.0f, 1.4f);
       a.Face(Expression::Surprised, 0.25f, 1.2f);
       a.FaceMicro(MicroKind::BrowFlash, 0.8f);
-      a.SayWithSound("hm?", (int)Voice::Sound::Hm);
+      a.Line("meet.notice");
     }
     Journal::Event("meeting", {Journal::F("kind", FirstMeeting::NameOf(kind))});
   }
@@ -165,9 +165,7 @@ class Meet : public Intention {
     return Go(Phase::Hello, "a wave");
   }
   void SayIt(Actor& a, Say what) {
-    int clip = 0;
-    std::string line = FirstMeeting::Line(who, what, &clip);
-    a.SayWithSound(line, clip ? (int)Voice::Sound::Hello1 + clip - 1 : (int)Voice::Sound::Giggle);
+    a.Line(FirstMeeting::Key(what), {{"name", who.name}});
   }
   void SayName(Actor& a) {
     named = true;
@@ -190,7 +188,7 @@ class Meet : public Intention {
     if (d > 1.2f || d < 0.4f) return Go(Phase::After, "after the meeting");
     HighFive::Raise(true), palm = true;
     a.Face(Expression::Joy, who.tone == Tone::Dry ? 0.45f : 0.8f, kPalm + 1);
-    a.Say(FirstMeeting::Line(who, Say::Five));
+    a.Line(FirstMeeting::Key(Say::Five));
     return Go(Phase::Palm, "palm up");
   }
   Status Slapped(Actor& a, float strength) {
@@ -200,7 +198,7 @@ class Meet : public Intention {
     a.Feel().On(Feel::HighFiveHard, persona, strength);
     a.Face(Expression::Joy, who.tone == Tone::Dry ? 0.7f : 1.0f, 2.5f);
     a.FaceMicro(MicroKind::BrowFlash, 1.0f);
-    a.SayWithSound(FirstMeeting::Line(who, Say::Slapped), (int)Voice::Sound::Five);
+    a.Line(FirstMeeting::Key(Say::Slapped));
     return Go(Phase::After, "high five");
   }
 

@@ -10,8 +10,6 @@ using namespace M;
 namespace {
 float FaceTowards(V3 from, V3 to) { return std::atan2(to.x - from.x, to.z - from.z) * RAD; }
 
-template <size_t N>
-char const* Pick(char const* const (&lines)[N]) { return lines[Rng::RangeInt(0, (int)N - 1)]; }
 }
 
 class ComeHere : public Intention {
@@ -61,8 +59,7 @@ class ComeHere : public Intention {
             a.LookAtPlayer(timer + 0.5f);
             a.Face(Expression::Joy, 0.9f, timer + 0.3f);
             a.HeadTilt(-2, Rng::Chance(0.5f) ? 12.0f : -12.0f, timer);
-            static char const* const lines[] = {"hmm~?", "should I?", "hehe~"};
-            a.Say(Pick(lines));
+            a.Line("come.tease");
           } else if (Far(a) < 1.0f) {
             Arrive(a);
           } else {
@@ -116,8 +113,7 @@ class ComeHere : public Intention {
     Stay(a);
     a.Face(Expression::Joy, 0.8f, 2.5f);
     a.HeadTilt(0, Rng::Chance(0.5f) ? 10.0f : -10.0f, 1.5f);
-    static char const* const lines[] = {"yes?", "here I am!", "hm? what is it?"};
-    a.Say(Pick(lines));
+    a.Line("come.here");
     a.Feel().On(Feel::CameWhenCalled, CurrentPersonality().mood);
   }
   float Far(Actor const& a) const { return len(flat(sub(spot, a.Position()))); }

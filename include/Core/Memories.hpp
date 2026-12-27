@@ -329,7 +329,7 @@ enum class Tone { Warm, Tease, Proud };
 struct Remark {
   std::string key;
   std::string line;
-  std::string voice;
+  std::vector<std::pair<std::string, std::string>> vars;
   Tone tone = Tone::Warm;
   double t = 0;
 };
@@ -340,12 +340,12 @@ inline std::string Spoken(std::tm const& t, std::tm const& now, double ago) {
   bool today = w.size() == 5 && w[2] == ':';
   bool yesterday = w.rfind("yesterday", 0) == 0;
   if (today) {
-    if (t.tm_hour < 5 && now.tm_hour >= 5) return "last night";
-    if (t.tm_hour < 12 && now.tm_hour >= 12) return "this morning";
-    return "earlier";
+    if (t.tm_hour < 5 && now.tm_hour >= 5) return "when.night";
+    if (t.tm_hour < 12 && now.tm_hour >= 12) return "when.morning";
+    return "when.earlier";
   }
-  if (yesterday) return t.tm_hour >= 18 ? "last night" : "yesterday";
-  return "the other day";
+  if (yesterday) return t.tm_hour >= 18 ? "when.night" : "when.yesterday";
+  return "when.days";
 }
 
 inline std::optional<Remark> RemarkFor(Memory const& m, std::string const& when) {
@@ -354,71 +354,71 @@ inline std::optional<Remark> RemarkFor(Memory const& m, std::string const& when)
   Remark r;
   r.key = m.kind + "@" + std::to_string((long long)m.t), r.t = m.t;
   std::string name = f.Str("name");
-  auto line = [&](Tone tone, std::string text) { r.tone = tone, r.line = std::move(text); };
+  r.vars = {{"song", name}, {"@when", when}};
+  auto line = [&](Tone tone, char const* key) { r.tone = tone, r.line = key; };
   if (m.kind == "song_end") {
     std::string who = f.Str("who"), result = f.Str("result");
     bool fc = f.Bool("fc");
     double acc = f.Num("acc", -1), her = f.Num("her_acc", -1);
     if (name.empty()) return std::nullopt;
     if (who == "together") {
-      if (result == "cleared" && fc) line(Tone::Proud, "hehe, we got a full combo on " + name + " " + when + "!");
-      else if (result == "cleared") line(Tone::Warm, "hm~ we played " + name + " together " + when + "~ that was fun");
+      if (result == "cleared" && fc) line(Tone::Proud, "memory.song.fc");
+      else if (result == "cleared") line(Tone::Warm, "memory.song");
       else return std::nullopt;
     } else if (who == "duel") {
       if (acc < 0 || her < 0 || result != "cleared") return std::nullopt;
-      if (f.Bool("her_failed")) line(Tone::Tease, "i ran out of energy in our duel " + when + "... hmph. rematch?");
-      else if (acc > her) line(Tone::Tease, "you beat me in our duel " + when + "... hmph. rematch?");
-      else if (her > acc) line(Tone::Tease, "hehe, i won our duel " + when + "~ want a rematch?");
-      else line(Tone::Tease, "our duel " + when + " was a tie! hehe, again?");
+      if (f.Bool("her_failed")) line(Tone::Tease, "memory.duel.herfailed");
+      else if (acc > her) line(Tone::Tease, "memory.duel.youwon");
+      else if (her > acc) line(Tone::Tease, "memory.duel.shewon");
+      else line(Tone::Tease, "memory.duel.tie");
     } else if (who == "her") {
       if (result != "cleared") return std::nullopt;
-      line(Tone::Warm, "hm~ did you like it when i played " + name + " for you " + when + "?");
+      line(Tone::Warm, "memory.show");
     } else {
       if (result != "cleared") return std::nullopt;
-      if (fc) line(Tone::Proud, "ooh, you full-combo'd " + name + " " + when + "! so cool~");
-      else if (acc >= 90) line(Tone::Proud, "ooh, you were so good at " + name + " " + when + "~");
+      if (fc) line(Tone::Proud, "memory.you.fc");
+      else if (acc >= 90) line(Tone::Proud, "memory.you.good");
       else return std::nullopt;
     }
   } else if (m.kind == "finally_beat") {
     if (name.empty()) return std::nullopt;
-    line(Tone::Proud, "ooh, you finally beat " + name + " " + when + " after " + FinallyBeat::Tries((int)f.Num("fails")) + " tries! i knew you could~");
+    r.vars.push_back({"@tries", FinallyBeat::TriesKey((int)f.Num("fails"))});
+    line(Tone::Proud, "memory.finally");
   } else if (m.kind == "session_start") {
     if (f.Num("away_s", -1) < 2 * 86400) return std::nullopt;
-    line(Tone::Warm, "hm~ i'm really glad you came back " + when + "~");
+    line(Tone::Warm, "memory.back");
   } else if (m.kind == "greeting") {
     if (!f.Bool("hug")) return std::nullopt;
-    line(Tone::Warm, "hm~ that hug " + when + " was nice~");
+    line(Tone::Warm, "memory.hug");
   } else if (m.kind == "photowall_swap") {
-    line(Tone::Warm, "hm~ did you see the new photo on the wall?");
+    line(Tone::Warm, "memory.photo");
   } else if (m.kind == "favourite_new") {
     if (name.empty()) return std::nullopt;
-    line(Tone::Warm, "hm~ " + name + " is one of my favourites now~");
+    line(Tone::Warm, "memory.favourite");
   } else if (m.kind == "snack") {
     std::string what = f.Str("what"), how = f.Str("outcome");
     if (what.empty()) return std::nullopt;
     bool chips = what == "chips";
-    if (how == "you ate it") line(Tone::Tease, chips ? "you ate my chip " + when + "... hehe, you owe me one~" : "you ate my whole " + what + " " + when + "! hehe, was it good?");
+    r.vars.push_back({"snack", what});
+    if (how == "you ate it") line(Tone::Tease, chips ? "memory.snack.chip" : "memory.snack");
     else if (how == "you threw it" || how == "you dropped it")
-      line(Tone::Tease, "you threw my " + std::string(chips ? "chip" : what) + " away " + when + "... hmph! i'm still a little mad~");
+      line(Tone::Tease, chips ? "memory.snack.thrown.chip" : "memory.snack.thrown");
     else return std::nullopt;
   } else if (m.kind == "doing") {
     std::string what = f.Str("what");
     double secs = f.Num("for_s");
-    if (what == "nap" && secs >= 60) line(Tone::Warm, "hm~ my nap " + when + " was so nice~");
-    else if (what == "rest-with-you" && secs >= 30) line(Tone::Warm, "hm~ resting with you on the sofa " + when + " was nice~");
-    else if (what == "play-catch" && secs >= 20) line(Tone::Tease, "hehe, catch " + when + " was fun! i'll catch more next time");
-    else if (what == "rps" && secs >= 10) line(Tone::Tease, "hehe, i'll beat you at rock-paper-scissors next time!");
-    else if (what == "dance" && secs >= 30) line(Tone::Warm, "hm~ did you like my dance " + when + "?");
-    else if (what == "pom-poms" && secs >= 10) line(Tone::Warm, "hehe, did you hear me cheering for you " + when + "?");
-    else if (what == "photo-song" && secs >= 3) line(Tone::Tease, "hehe, i took a photo of you playing " + when + "~");
-    else if (what == "steal-saber" && secs >= 3) line(Tone::Tease, "hehe, remember when i stole your saber " + when + "?");
+    if (what == "nap" && secs >= 60) line(Tone::Warm, "memory.nap");
+    else if (what == "rest-with-you" && secs >= 30) line(Tone::Warm, "memory.sofa");
+    else if (what == "play-catch" && secs >= 20) line(Tone::Tease, "memory.catch");
+    else if (what == "rps" && secs >= 10) line(Tone::Tease, "memory.rps");
+    else if (what == "dance" && secs >= 30) line(Tone::Warm, "memory.dance");
+    else if (what == "pom-poms" && secs >= 10) line(Tone::Warm, "memory.pompoms");
+    else if (what == "photo-song" && secs >= 3) line(Tone::Tease, "memory.tookphoto");
+    else if (what == "steal-saber" && secs >= 3) line(Tone::Tease, "memory.stole");
     else return std::nullopt;
   } else {
     return std::nullopt;
   }
-  r.voice = r.line;
-  if (!name.empty())
-    for (size_t p; (p = r.voice.find(name)) != std::string::npos;) r.voice.erase(p, name.size());
   return r;
 }
 
@@ -447,7 +447,7 @@ inline std::vector<Remark> Remarks(std::deque<Memory> const& items, double now, 
     char day[16];
     std::snprintf(day, sizeof day, "%04d-%02d-%02d", lt.tm_year + 1900, lt.tm_mon + 1, lt.tm_mday);
     r.key = std::string("late@") + day, r.t = late, r.tone = Tone::Tease;
-    r.line = r.voice = "you stayed up so late last night... hehe, sleepy?";
+    r.line = "memory.late";
     if (!saidBefore(r.key)) out.push_back(std::move(r));
   }
   return out;

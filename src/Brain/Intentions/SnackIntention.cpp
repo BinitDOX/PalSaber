@@ -8,6 +8,8 @@
 #include "Brain/Personality.hpp"
 #include "Brain/Tired.hpp"
 #include "Core/Journal.hpp"
+#include "Npc/HeadNo.hpp"
+#include "Npc/Photos.hpp"
 #include "Npc/Snack.hpp"
 #include "Npc/SnackBite.hpp"
 #include "Npc/Voice.hpp"
@@ -88,9 +90,7 @@ class SnackTime : public Intention {
     Snack::Start(kind), Snack::Hold(kind), bitesInAll = std::max(1, Snack::BitesLeft());
     if (a.Now().posture == Posture::Standing && !a.Moving()) a.LookAt(Ahead(a, 0.9f, 0.4f), 0.8f);
     a.Face(Expression::Joy, 0.6f, 2);
-    if (!Voice::Play(S::Snack)) Voice::Play(S::Hum);
-    static char const* const kOut[] = {"snack time~", "hehe, snack time!", "i'm a little hungry~", "mm, a little snack~"};
-    a.Say(kOut[Rng::RangeInt(0, 3)]);
+    a.Line("snack.out");
     Enter(Phase::Out);
   }
 
@@ -128,20 +128,20 @@ class SnackTime : public Intention {
         sawYou = a.Now().beingWatched ? sawYou + dt : 0;
         if (!asked && (sawYou > 0.35f || t > 4)) {
           asked = true, t = 0;
-          if (!Voice::Play(S::OfferBite)) Voice::Play(S::Giggle);
+          headNo.Reset();
+          a.Line(chips ? "snack.offer.chip" : "snack.offer");
           a.Face(Expression::Joy, 0.8f, 3);
           a.HeadTilt(4, 10, 2);
-          a.Say(chips ? (Rng::Chance(0.5f) ? "want one?" : "here, have a chip~") : (Rng::Chance(0.5f) ? "want a bite?" : "here, try some~"));
         }
         if (Snack::Holder() >= 0) {
           offered = true;
           a.Face(Expression::Joy, 0.7f, 2);
           Enter(Phase::Taken);
-        } else if (asked && t > 10) {
+        } else if (bool no = asked && !Snack::ReachingFor(0) && !Snack::ReachingFor(1) && SaidNo(a, dt); no || (asked && t > 10)) {
           offered = true, outcome = "she ate it";
           if (a.HasAnim("Shrug")) a.Once("Shrug", 0.3f);
           a.Face(Expression::Relaxed, 0.6f, 2);
-          a.Say(Rng::Chance(0.5f) ? "more for me then~" : "okay~ hehe");
+          a.Line("snack.no");
           StartEating();
         }
         break;
@@ -155,18 +155,15 @@ class SnackTime : public Intention {
           if (Snack::Holder() < 0) Enter(Phase::After);
         } else if (Snack::Eaten()) {
           outcome = fedBites ? "you fed her, then ate it" : "you ate it";
-          if (!Voice::Play(S::Yum)) Voice::Play(S::Giggle);
+          a.Line("snack.good");
           a.Face(Expression::Joy, 1, 3);
           a.HeadTilt(10, 0, 0.6f);
-          static char const* const kGood[] = {"good, right~?", "hehe, good right?", "yummy, right~?", "see? so good~"};
-          a.Say(kGood[Rng::RangeInt(0, 3)]);
           a.Feel().valence = std::min(1.0f, a.Feel().valence + 0.04f), a.Feel().affection = std::min(1.0f, a.Feel().affection + 0.01f);
           Enter(Phase::After);
         } else if (Snack::Thrown()) {
           outcome = Snack::ThrownFast() ? "you threw it" : "you dropped it";
-          if (!Voice::Play(S::HeyMine)) Voice::Play(S::Pout);
+          a.Line("snack.thrown");
           a.Face(Expression::Surprised, 0.9f, 0.9f);
-          a.Say(Rng::Chance(0.5f) ? "hey! that was mine!" : "ehh?! my snack!");
           a.Feel().valence = std::max(0.0f, a.Feel().valence - 0.05f);
           Enter(Phase::Pout);
         } else if (V3 at; t > (Snack::Position(at) && len(flat(sub(at, a.Position()))) < 0.8f ? 90.0f : 25.0f)) {
@@ -185,7 +182,7 @@ class SnackTime : public Intention {
       case Phase::Down: break;
       case Phase::Pout:
         a.LookAtPlayer(0.5f);
-        if (t > 0.9f && t < 1.0f) a.Face(Expression::Pout, 0.8f, 2.2f), a.Say(Rng::Chance(0.5f) ? "hmph!" : "mou~");
+        if (t > 0.9f && t < 1.0f) a.Face(Expression::Pout, 0.8f, 2.2f), a.Line("snack.sulk");
         if (t > 3) return Finish(a, "snack thrown"), Status::Done;
         break;
     }
@@ -197,6 +194,12 @@ class SnackTime : public Intention {
   }
 
  private:
+  bool SaidNo(Actor& a, float dt) {
+    V3 head, fwd;
+    Photos::YourHead(head, fwd);
+    return headNo.Said(head, fwd, add(a.Position(), v3(0, 1.3f, 0)), dt);
+  }
+  HeadNo headNo;
   enum class Phase { Out, Eat, Come, Offer, Taken, After, Pout, Down };
   void Hand(Actor& a, V3 to, float weight, float fist) { handAt = to, a.MoveHand(true, to, weight, fist); }
   Status PutDown(Actor& a, bool chips) {
@@ -221,11 +224,7 @@ class SnackTime : public Intention {
     a.HeadTilt(6, 0, 0.5f);
     a.Face(Expression::Joy, 1, 2);
     if (fedBites > 1 && !Rng::Chance(0.4f)) return;
-    if (!Voice::Play(S::Yum)) Voice::Play(S::Hum);
-    static char const* const kFed[] = {"aah~ mm!", "mm~ thank you!", "hehe, so good~", "mmm~ more?"};
-    static int last = -1;
-    int k = Rng::RangeInt(0, 3);
-    a.Say(kFed[last = k == last ? (k + 1) % 4 : k]);
+    a.Line("snack.fed");
   }
   static V3 Ready() { return v3(0.09f, -0.09f, 0.20f); }
   static V3 Ahead(Actor const& a, float up, float ahead) {
@@ -268,9 +267,7 @@ class SnackTime : public Intention {
       hummed = true;
       a.Face(Expression::Joy, 0.9f, 1.3f);
       if (Rng::Chance(0.6f)) {
-        if (!Voice::Play(S::Yum)) Voice::Play(S::Hum);
-        static char const* const kYum[] = {"mm~ yummy", "mmm~", "so good~", "hehe, yum"};
-        a.Say(kYum[Rng::RangeInt(0, 3)]);
+        a.Line("snack.yum");
       }
     }
   }

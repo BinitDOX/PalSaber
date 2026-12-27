@@ -114,20 +114,4 @@ inline char const* DiffName(int d) {
   return d >= 0 && d <= 4 ? k[d] : "?";
 }
 
-inline std::string Line(Suggestion const& s, Map const& m, float r, std::string& last) {
-  std::vector<std::string> lines;
-  if (s.stepUp) {
-    std::string from = DiffName(s.fromDiff), to = DiffName(m.diff);
-    lines = {"ooh~ you've got " + from + " down on this one... " + to + " next?",
-             "hehe, " + from + " is easy for you now~ try " + to + "?",
-             "hm~ " + to + " on this one? you're ready~"};
-  } else {
-    lines = {"hehe, I think you're ready for this one~", "ooh, this one's a little step up... you can do it~",
-             "hm~ try this one? you're ready~"};
-  }
-  int n = (int)lines.size(), i = std::min(n - 1, (int)(r * (float)n));
-  if (n > 1 && lines[i] == last) i = (i + 1) % n;
-  return last = lines[i];
-}
-
 }

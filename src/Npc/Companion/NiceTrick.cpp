@@ -14,7 +14,7 @@ NT::Watch yours[2];
 NT::Pace pace;
 NT::Rate rate;
 PlayerTricks::Now count;
-int song = -1, lastLine[3] = {-1, -1, -1};
+int song = -1;
 float own = -1, ownTry = 0;
 constexpr float kShows = 8;
 
@@ -61,9 +61,7 @@ void CompanionState::UpdateNiceTrick(float dt) {
       ownTry = 0.7f;
       if (AskTrick(kShows)) {
         own = -1, may = false;
-        char const* line = NT::Say(NT::Line::Own, NT::Kind::None, Rng::RangeInt(0, 99), lastLine[2]);
-        Voice::Play(Voice::Sound::CheckThis);
-        Say(line);
+        Line("trick.hers");
         Face(Expression::Smug, 0.7f, 2.0f);
       }
     }
@@ -84,8 +82,7 @@ void CompanionState::UpdateNiceTrick(float dt) {
     if (chance <= 0 || !may || own >= 0 || !Rng::Chance(chance)) continue;
     pace.Said(Rng::Range(0.0f, 1.0f));
     may = false;
-    auto kind = k.big ? NT::Line::Big : NT::Line::Praise;
-    char const* line = NT::Say(kind, k.kind, Rng::RangeInt(0, 99), lastLine[(int)kind]);
+    char const* line = !k.big ? "trick.yours" : k.kind == NT::Kind::Throw ? "trick.yours.big.caught" : "trick.yours.big";
     if (plays) own = 0, ownTry = 0;
     char const* shows = "face";
     if (int arm = plays ? FreeArm() : -1; arm >= 0 && !HighFive::ArmBusy() && patWith < 0 && HandProps::Active() == HandProps::Kind::None) {
@@ -99,8 +96,7 @@ void CompanionState::UpdateNiceTrick(float dt) {
       else if (HandProps::Active() == HandProps::Kind::None && !FloorSit::Active() && !motion.Busy() && waveTime < 0)
         waveTime = 0, waveLength = 1.4f, shows = "a fist pump";
     }
-    Voice::Play(Voice::Sound::NiceTrick);
-    Say(line);
+    Line(line);
     Face(k.big ? Expression::Surprised : Expression::Joy, k.big ? 0.9f : 0.9f, k.big ? 0.8f : 2.2f);
     if (k.big) FacePart(FaceChannel::Mouth, Expression::Joy, 0.8f, 2.4f);
     FaceMicro(MicroKind::BrowFlash, 1);

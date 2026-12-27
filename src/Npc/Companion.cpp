@@ -165,7 +165,7 @@ void CompanionState::Spawn() {
     motion.PlaceStanding(spot);
     if (slept) {
       Face(Expression::Sleepy, 0.75f, 7);
-      Say("mm... a song?");
+      Line("nap.song");
     }
     world.sinceLastMove = 0;
     placed = true;
@@ -228,6 +228,7 @@ void CompanionState::Rebuild() {
   if (auto model = body->Model()) face.Build(model);
   auto t2 = Clock::now();
   Guard("Voice", [&] { Voice::SetCharacter(body->Model() ? face.ModelKey() : ""); });
+  Lines::SetCharacter(body->Model() ? face.ModelKey() : "");
   auto t3 = Clock::now();
   pat.CalibrateHeadTop(body->Model(), body->HeadPivot());
   pat.SetHead(body->Model() ? face.ModelKey() : "", false);
@@ -780,15 +781,14 @@ void Companion::LateUpdate() {
           if (answer == Rps::Answer::Up) FloorSit::AskUp("rock paper scissors");
           else if (call)
             s.brain.YouCall({"a pump", "rps",
-                             [](Actor& a, char const*) { Rps::CallOver(), a.LookAtPlayer(2), a.ShakeHead(1.0f), a.Face(Expression::Relaxed, 0.5f, 2), a.Say("not now~"); },
+                             [](Actor& a, char const*) { Rps::CallOver(), a.LookAtPlayer(2), a.ShakeHead(1.0f), a.Face(Expression::Relaxed, 0.5f, 2), a.Line("rps.notnow"); },
                              [](Actor const& a) { return a.Now().context == GameContext::Menu; }});
         } else if (answer == Rps::Answer::YourSaber) {
-          static char const* const lines[] = {"one thing at a time~", "hehe, one thing at a time~", "after this one, okay?"};
           s.Nudge("a pump");
           s.LookAtPlayer(2.5f);
           s.Face(Expression::Joy, 0.5f, 2);
           s.HeadTilt(10, 0, 0.6f);
-          s.Say(lines[Rng::RangeInt(0, 2)]);
+          s.Line("busy.onething");
         } else if (answer == Rps::Answer::NotNow) {
           s.Nudge("a pump");
           if (own && s.Lying()) {
@@ -797,7 +797,7 @@ void Companion::LateUpdate() {
             s.LookAtPlayer(2);
             s.ShakeHead(1.0f);
             s.Face(Expression::Relaxed, 0.5f, 2);
-            s.Say(b.herOwn ? "not now~ after this one?" : "not now~");
+            s.Line(b.herOwn ? "busy.notnow.after" : "busy.notnow");
           }
         }
       }

@@ -78,7 +78,7 @@ class RemindIntention : public Intention {
       auto& done = Remind::Remarks();
       done.count++, done.at = HumShare::Clock();
       Memories::Said(pick);
-      a.SayVoiced(pick.line, pick.voice);
+      a.Line(pick.line, pick.vars);
       step = "remembers";
       switch (pick.tone) {
         case Memories::Tone::Tease: a.Face(Rng::Chance(0.5f) ? Expression::Smug : Expression::Joy, 0.7f, 2.6f); break;

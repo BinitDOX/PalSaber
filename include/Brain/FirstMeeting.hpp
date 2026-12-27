@@ -84,42 +84,9 @@ inline Who Of(std::string model) {
   return {Tone::Neutral, model};
 }
 enum class Say { Hello, Name, Five, Slapped, AfterSong, Short, Count };
-struct Words {
-  char const* text;
-  int clip = 0;
-};
-inline std::vector<Words> Lines(Tone t, Say s) {
-  using L = std::vector<Words>;
-  static L const lines[3][(int)Say::Count] = {
-      {{{"ah, hello~!", 1}, {"oh! hi there~", 2}},
-       {{"I'm {name}. nice to meet you!", 3}, {"hehe, I'm {name}~ nice to meet you!", 4}},
-       {{"high five?"}, {"up here~ high five?"}},
-       {{"yay~!"}, {"hehe, yay!"}},
-       {{"oh, right! I'm {name}. nice to meet you~", 3}},
-       {{"hi hi! I'm {name}. nice to meet you~", 4}}},
-      {{{"hey.", 1}, {"oh. hey there.", 2}},
-       {{"I'm {name}. nice to meet you.", 3}, {"name's {name}. nice to meet you.", 3}},
-       {{"high five?"}},
-       {{"heh. nice."}},
-       {{"didn't get to say it. I'm {name}. nice to meet you.", 3}},
-       {{"hey. I'm {name}. good to meet you.", 4}}},
-      {{{"oh, hello!", 1}, {"hi there!", 2}},
-       {{"I'm {name}. nice to meet you!", 3}},
-       {{"high five?"}},
-       {{"nice!"}},
-       {{"I'm {name}, by the way. nice to meet you!", 3}},
-       {{"hi! I'm {name}. nice to meet you!", 4}}}};
-  return lines[(int)t][(int)s];
-}
-inline std::string Fill(std::string line, std::string const& name) {
-  size_t at = line.find("{name}");
-  return at == std::string::npos ? line : line.replace(at, 6, name);
-}
-inline std::string Line(Who const& w, Say s, int* clip = nullptr) {
-  auto l = Lines(w.tone, s);
-  auto const& one = l[(size_t)Rng::RangeInt(0, (int)l.size() - 1)];
-  if (clip) *clip = one.clip;
-  return Fill(one.text, w.name);
+inline char const* Key(Say s) {
+  static char const* const k[(int)Say::Count] = {"meet.hello", "meet.name", "meet.five", "meet.five.yes", "meet.aftersong", "meet.short"};
+  return k[(int)s];
 }
 
 }

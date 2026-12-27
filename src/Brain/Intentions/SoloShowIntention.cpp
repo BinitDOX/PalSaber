@@ -27,6 +27,8 @@
 #include "Npc/Catch.hpp"
 #include "Npc/FloorSit.hpp"
 #include "Npc/HandOver.hpp"
+#include "Npc/HeadNo.hpp"
+#include "Npc/Photos.hpp"
 #include "Npc/MenuHandles.hpp"
 #include "Npc/MenuLaser.hpp"
 #include "Npc/PlayerHands.hpp"
@@ -152,7 +154,7 @@ class SoloAsk : public Intention {
     if (now) return Take(a);
     if (answering) return Answer(a);
     lastAsked = beganAt;
-    a.Say("can I...?");
+    a.Line("solo.ask");
     a.Face(Expression::Shy, 0.7f, 2);
     V3 you = a.PlayerHead(), out = norm(flat(sub(a.Position(), you)));
     if (a.Now().posture != Posture::Standing) return Enter(Step::Finish, 0.3f);
@@ -169,7 +171,7 @@ class SoloAsk : public Intention {
     if (cancel && (taken || step_ == Step::Yes) && !started && step_ != Step::Finish) {
       Undo();
       a.Face(Expression::Sad, 0.6f, 2);
-      a.Say("aww, okay");
+      a.Line("solo.kept");
       Enter(Step::Finish, 1.5f);
     }
     switch (step_) {
@@ -188,15 +190,16 @@ class SoloAsk : public Intention {
           break;
         }
         if (t > kUiWait) {
-          return Drop(a, "hm? later then");
+          return Drop(a, "solo.no.later");
         }
         break;
       case Step::Walk:
-        if (!UiFree() || t > 12) return Drop(a, "never mind");
+        if (!UiFree() || t > 12) return Drop(a, "solo.no.nevermind");
         if (!a.Moving()) {
           a.LookAtPlayer(3);
           a.Face(Expression::Joy, 0.7f, 3);
-          a.Say("both of them? please~");
+          a.Line("solo.both");
+          headNo.Reset();
           Enter(Step::Ask);
         }
         break;
@@ -207,8 +210,10 @@ class SoloAsk : public Intention {
         bool grips = PlayerInput::Grip(0) && PlayerInput::Grip(1);
         if (held > (grips ? 0.15f : 0.6f)) {
           Take(a);
+        } else if (SaidNo(a, dt)) {
+          return Drop(a, "solo.no.okay");
         } else if (t > kAskWaits || !UiFree() || (t > 1 && MenuLaser::SincePlayerInput() < 0.5f)) {
-          return Drop(a, "oh, okay");
+          return Drop(a, "solo.no.okay");
         }
         break;
       }
@@ -233,9 +238,9 @@ class SoloAsk : public Intention {
           bool ok = result->ok;
           result.reset();
           if (ok) Count(a);
-          else if (!TryNext(a)) return GiveUp(a, "can't decide...");
+          else if (!TryNext(a)) return GiveUp(a, "pick.cant");
         } else if (t > 30) {
-          return GiveUp(a, "hmm...");
+          return GiveUp(a, "pick.hmm");
         }
         break;
       case Step::Countdown: {
@@ -245,14 +250,14 @@ class SoloAsk : public Intention {
         if (n != count) {
           count = n;
           a.Face(n <= 1 ? Expression::Surprised : Expression::Joy, 0.6f + 0.1f * (3 - std::min(n, 3)), 0);
-          if (!LevelPicker::Selected(pick)) return GiveUp(a, "eh?");
+          if (!LevelPicker::Selected(pick)) return GiveUp(a, "pick.eh");
         }
         if (t < kCountdown) break;
         MenuLaser::HideText();
-        if (!LevelPicker::StartSelected(pick, true)) return GiveUp(a, "huh, it won't start");
+        if (!LevelPicker::StartSelected(pick, true)) return GiveUp(a, "pick.wont");
         Given();
         started = true;
-        a.Say("watch me!");
+        a.Line("solo.watch");
         MenuHandles::HoldIntoMap();
         MenuLaser::ResetForMap();
         Enter(Step::Finish, 4);
@@ -311,7 +316,7 @@ class SoloAsk : public Intention {
       if (tired == Tired::Answer::Fine) {
         a.Face(Expression::Joy, 1, 3);
         a.FaceMicro(MicroKind::BrowFlash);
-        a.Say(Rng::Chance(0.5f) ? "both?! really?" : "ooh, for me?");
+        a.Line("solo.yes");
       }
       comes = 0, upFor = 0;
       return Enter(Step::Yes);
@@ -321,8 +326,7 @@ class SoloAsk : public Intention {
     int inARow = never.empty() ? Tired::Refused("solo show") : 0;
     a.SayNo();
     a.Face(!never.empty() || Rng::Chance(0.5f) ? Expression::Sad : Expression::Shy, 0.7f, 2.5f);
-    a.Say(!never.empty() ? "I'm not there while you play~ (the settings)" : inARow >= 2 ? Tired::StillNoLine()
-          : Rng::Chance(0.5f) ? "not now, you play!" : "I'd rather watch you~");
+    a.Line(!never.empty() ? "solo.off" : inARow >= 2 ? "tired.still" : "solo.no");
     Enter(Step::Finish, 2.2f);
   }
 
@@ -348,10 +352,10 @@ class SoloAsk : public Intention {
       if (!LevelPicker::CantJoin(pick)) {
         return Count(a);
       }
-      a.Say(Rng::Chance(0.5f) ? "not that one... I'll pick!" : "hmm, that one's too tricky... this one!");
+      a.Line("solo.tricky");
     }
     picks = LevelPicker::Candidates(4);
-    if (!TryNext(a)) GiveUp(a, "hmm, nothing to play?");
+    if (!TryNext(a)) GiveUp(a, "pick.none.play");
   }
 
   bool TryNext(Actor& a) {
@@ -361,7 +365,7 @@ class SoloAsk : public Intention {
       auto r = std::make_shared<Result>();
       if (!LevelPicker::RunSelect(pick, [r](bool ok, std::string const&) { r->done = true, r->ok = ok; }, true)) continue;
       result = r;
-      a.Say("hmm...");
+      a.Line("pick.look");
       Enter(Step::Browse);
       return true;
     }
@@ -371,7 +375,7 @@ class SoloAsk : public Intention {
   void Count(Actor& a) {
     label = "<size=60%><noparse>" + SongName::NoTags(pick.songName) + "</noparse></size>";
     a.LookAtPlayer(1.2f);
-    a.Say("this one! watch me~");
+    a.Line("solo.picked");
     Enter(Step::Countdown);
   }
 
@@ -399,12 +403,18 @@ class SoloAsk : public Intention {
   Status GiveUp(Actor& a, char const* line) {
     Undo();
     a.Face(Expression::Sad, 0.5f, 2);
-    a.Say(line);
+    a.Line(line);
     Enter(Step::Finish, 1.5f);
     return Status::Running;
   }
+  bool SaidNo(Actor& a, float dt) {
+    V3 head, fwd;
+    Photos::YourHead(head, fwd);
+    return headNo.Said(head, fwd, add(a.Position(), v3(0, 1.3f, 0)), dt);
+  }
+  HeadNo headNo;
   Status Drop(Actor& a, char const* line) {
-    a.Say(line);
+    a.Line(line);
     a.Face(Rng::Chance(0.6f) ? Expression::Relaxed : Expression::Sad, 0.5f, 1.5f);
     Enter(Step::Finish, 1);
     return Status::Running;
@@ -454,7 +464,7 @@ class SoloPlay : public Intention {
           if (Has(s) && HandOver::PauseTakeBack(s)) {
             Drv::Release(s);
             pauseTook[s] = true;
-            a.Say("oh, here!");
+            a.Line("solo.here");
             a.LookAtPlayer(2);
           }
       return Status::Running;
@@ -468,7 +478,7 @@ class SoloPlay : public Intention {
           taken[s] = true;
           if (taken[0] && taken[1]) return Stop(a, "both taken back", false);
           hers = false;
-          a.Say(Rng::Chance(0.5f) ? "oh, together?" : "hehe, one each!");
+          a.Line("solo.together");
           a.LookAtPlayer(1.5f);
           if (int keep = taken[0] ? 1 : 0; Has(keep) && (phase == Phase::WalkOn || phase == Phase::Play) &&
                                            a.PlayerHead().x * (keep == 0 ? -1.0f : 1.0f) < 0.1f) {
@@ -483,7 +493,7 @@ class SoloPlay : public Intention {
         if (song.multiplayer || song.replay || song.rotating || song.customGeometry || song.campaign) {
           a.LookAtPlayer(3);
           a.ShakeHead(1.3f);
-          a.Say("not on this map... you play!");
+          a.Line("solo.notthis");
           return Stop(a, "not on this kind of map", true);
         }
         for (int s : {0, 1})
@@ -512,7 +522,7 @@ class SoloPlay : public Intention {
         for (int s : {0, 1})
           if (!Has(s) && !Fly(s)) return Stop(a, "a saber not taken", true);
         for (int s : {0, 1}) ScoreGuard::SetSettling(s, true);
-        a.Say(Rng::Chance(0.5f) ? "thank you~" : "watch me!");
+        a.Line("solo.got");
         auto const& m = a.Feel();
         Drv::SetStyle(std::clamp(0.97f - 0.04f * Tiredness(m.energy) + Rng::Jitter(0.01f), 0.92f, 0.99f), 0.9f + 0.25f * m.arousal);
         Drv::SetTrickMood(m.mischief, m.energy);
@@ -580,7 +590,7 @@ class SoloPlay : public Intention {
       case Phase::Home:
         for (int s : {0, 1})
           if (auto o = SaberControl::State(s); t < 14 && o != SaberControl::Owner::Player && o != SaberControl::Owner::None) return Status::Running;
-        a.Say("how was I?");
+        a.Line("solo.how");
         return Enjoy(a);
       case Phase::Enjoy:
         if ((glance -= dt) <= 0) {
@@ -633,10 +643,10 @@ class SoloPlay : public Intention {
     bool cleared = clearFor >= kClearFor, due = first <= walk + 0.15f;
     if (cleared || due) {
       if (cleared) {
-        if (Rng::Chance(0.6f)) a.Say(Rng::Chance(0.5f) ? "thank you~" : "hehe, thanks!");
+        if (Rng::Chance(0.6f)) a.Line("solo.thanks");
         a.Face(Expression::Joy, 0.8f, 2);
       } else {
-        if (!SoloShow::CentreClear(you) && Rng::Chance(0.5f)) a.Say(Rng::Chance(0.5f) ? "excuse me~" : "coming through!"), a.Face(Expression::Joy, 0.6f, 1.5f);
+        if (!SoloShow::CentreClear(you) && Rng::Chance(0.5f)) a.Line("solo.coming"), a.Face(Expression::Joy, 0.6f, 1.5f);
       }
       Go(a, kWalkOn);
       Enter(Phase::WalkOn, "walking on");
@@ -658,17 +668,17 @@ class SoloPlay : public Intention {
     }
     if (asks == 1) {
       float r = Rng::Range(0, 1);
-      if (r < 0.25f + 0.4f * shy) a.Say(Rng::Chance(0.5f) ? "um... can I have the spot?" : "can I stand there?"), a.Face(Expression::Shy, 0.7f, 2.5f);
-      else if (r < 0.6f + 0.2f * m.play) a.Say(Rng::Chance(0.5f) ? "scoot over~!" : "that's my spot now~"), a.Face(Expression::Joy, 0.8f, 2);
-      else a.Say("may I?"), a.Face(Expression::Relaxed, 0.6f, 2);
+      if (r < 0.25f + 0.4f * shy) a.Line("solo.spot.shy"), a.Face(Expression::Shy, 0.7f, 2.5f);
+      else if (r < 0.6f + 0.2f * m.play) a.Line("solo.spot.play"), a.Face(Expression::Joy, 0.8f, 2);
+      else a.Line("solo.spot"), a.Face(Expression::Relaxed, 0.6f, 2);
     } else if (first < 4 && Rng::Chance(0.6f)) {
-      a.Say(Rng::Chance(0.5f) ? "the notes are coming!" : "quick, quick!"), a.Face(Expression::Surprised, 0.6f, 1.5f);
+      a.Line("solo.spot.quick"), a.Face(Expression::Surprised, 0.6f, 1.5f);
     } else {
       float r = Rng::Range(0, 1);
-      if (r < 0.35f) a.Say("pleeease~?"), a.Face(Expression::Shy, 0.6f, 2);
-      else if (r < 0.6f) a.Say("hey... my spot!"), a.Face(Expression::Angry, 0.35f, 2);
+      if (r < 0.35f) a.Line("solo.spot.please"), a.Face(Expression::Shy, 0.6f, 2);
+      else if (r < 0.6f) a.Line("solo.spot.hey"), a.Face(Expression::Angry, 0.35f, 2);
       else if (r < 0.8f) a.HeadTilt(0, Rng::Chance(0.5f) ? 12.0f : -12.0f, 1.5f);
-      else a.Say("..."), a.LookAt(add(spot, v3(0, 0.1f, 0)), 1.2f);
+      else a.Line("solo.spot.look"), a.LookAt(add(spot, v3(0, 0.1f, 0)), 1.2f);
     }
     return Status::Running;
   }
@@ -700,7 +710,7 @@ class SoloPlay : public Intention {
         if (reach && left > kHandBack) Drv::HandBack(s, std::clamp(left - 1.6f, 1.0f, 10.0f));
         else Drv::GiveBack(s, std::clamp(left - 1.3f, 0.05f, 0.4f));
       }
-    if (reach) a.Say(Rng::Chance(0.5f) ? "here~" : "your turn!");
+    if (reach) a.Line("solo.back");
     Enter(Phase::Home, "returning sabers");
     return Status::Running;
   }
@@ -739,7 +749,7 @@ class SoloPlay : public Intention {
       for (int s : {0, 1}) Drv::Release(s);
     mine = hers = played = false;
     if (sad) a.Face(Expression::Sad, 0.6f, 2);
-    else a.Say("oh, your turn!");
+    else a.Line("solo.back.oh");
     return Finish(a);
   }
   Status Enjoy(Actor& a) {
@@ -799,8 +809,8 @@ class SoloBow : public Intention {
     bool fc = std::exchange(fullCombo, false);
     if (won || result == World::Result::Failed) Confetti::HerResult(won, won && fc);
     a.Face(won ? Expression::Joy : result == World::Result::Failed ? Expression::Sad : Expression::Relaxed, 0.9f, 4);
-    if (won) a.Say(Rng::Chance(0.5f) ? "ta-daa!" : "thank you, thank you~");
-    else if (result == World::Result::Failed) a.Say(Rng::Chance(0.5f) ? "that one was hard..." : "s-sorry, I'll practise!");
+    if (won) a.Line("solo.end.won");
+    else if (result == World::Result::Failed) a.Line("solo.end.failed");
     if (won) a.Feel().On(Feel::SoloShowWon, {});
     step = "after the show";
   }
@@ -934,7 +944,7 @@ void SoloShow::BothHeldOut(Actor& a) {
       saidAt = Clock();
       a.LookAtPlayer(2);
       a.Face(Expression::Joy, 0.5f, 2);
-      a.Say(hers ? "it's starting, watch me~" : "one sec~ I'm picking a song!");
+      a.Line(hers ? "solo.busy.starting" : "solo.busy.picking");
     }
   }
   if (pointers || hers) return notNow(hers ? "next song already assigned" : "the pointers are taken");
@@ -946,7 +956,7 @@ void SoloShow::BothHeldOut(Actor& a) {
                  [](Actor& a, char const* with) {
                    a.LookAtPlayer(2.5f);
                    a.Face(Expression::Joy, 0.5f, 2);
-                   a.Say(Rng::Chance(0.5f) ? "both? one sec~ this first!" : "in a moment, okay?");
+                   a.Line("solo.busy");
                  },
                  [](Actor const& a) { return offeredAt = Clock(), a.Now().context == GameContext::Menu; }});
 }

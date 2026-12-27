@@ -118,7 +118,7 @@ class RestWithYou : public Intention {
     retry -= dt;
     upFor = Exertion::Resting() ? 0 : upFor + dt;
     if (upFor > 2.5f && phase != Phase::GettingUp) {
-      if (phase == Phase::Resting && Rng::Chance(0.4f)) a.Say(Rng::Chance(0.5f) ? "all rested?" : "feeling better?");
+      if (phase == Phase::Resting && Rng::Chance(0.4f)) a.Line("rest.done");
       a.LookAtPlayer(2);
       Enter(Phase::GettingUp, "leaving the pose, player got up");
     }
@@ -137,7 +137,7 @@ class RestWithYou : public Intention {
         a.Loop("Sitting_Idle_Loop", 0.5f);
         a.LookAtPlayer(2.5f);
         a.Face(Expression::Relaxed, 0.5f, 0);
-        if (Rng::Chance(0.5f)) a.Say(Rng::Chance(0.5f) ? "let's rest together~" : "rest with me~");
+        if (Rng::Chance(0.5f)) a.Line("rest.come");
         Enter(Phase::Resting, "resting with player");
         break;
 
@@ -158,7 +158,7 @@ class RestWithYou : public Intention {
         }
         if ((said -= dt) <= 0) {
           said = Rng::Range(60, 120);
-          if (Rng::Chance(0.5f)) a.Say(Rng::Chance(0.5f) ? "this is nice~" : "mm...");
+          if (Rng::Chance(0.5f)) a.Line("rest.nice");
         }
         if (t > 480) Enter(Phase::GettingUp, "rested enough");
         break;

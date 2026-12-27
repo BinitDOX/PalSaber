@@ -49,9 +49,6 @@ class BehindYou : public Intention {
     sulkFor = sulks ? Rng::Range(14, 28) + 6 * (often - 1) : 0;
     GestureAnswers::sulking = true;
     a.LookAtPlayer(1.6f);
-    static char const* const kLines[kLooks][3] = {{"aww... okay", "...am I in the way?", "oh... sorry"}, {"mou! fine", "hmph. behind you, then", "hey~! ...fine"}, {"okay okay~", "hehe, got it!", "I've got your back~"}};
-    int& l = lines[look];
-    l = l < 0 ? Rng::RangeInt(0, 2) : (l + Rng::RangeInt(1, 2)) % 3;
     switch (look) {
       case Hurt:
         a.Face(Expression::Sad, 0.8f, 4);
@@ -66,7 +63,7 @@ class BehindYou : public Intention {
         a.FaceMicro(MicroKind::BrowFlash);
         break;
     }
-    a.Say(kLines[look][l]);
+    a.Line(look == Hurt ? "behind.hurt" : look == Pouts ? "behind.pouts" : "behind.plays");
     phase = Phase::React;
     t = 0;
     wait = Rng::Range(0.7f, 1.2f);
@@ -105,7 +102,7 @@ class BehindYou : public Intention {
           }
           return Status::Running;
         }
-        a.Say(Rng::Chance(0.5f) ? "...okay, go go!" : "hm. you're good though");
+        a.Line("behind.peek");
         CheerUp(a);
         return Status::Running;
       case Phase::There:
@@ -132,7 +129,7 @@ class BehindYou : public Intention {
         a.LookAt(v3(0, 1.2f, 6), wait);
         a.HeadTilt(-3, peekSide * -11, wait);
         a.Face(Rng::Chance(0.5f) ? Expression::Joy : Expression::Surprised, 0.5f, wait);
-        if (!Voice::Play(Rng::Chance(0.5f) ? Voice::Sound::Hm : Voice::Sound::Giggle)) a.Say("hm~?");
+        if (!Voice::Play(Rng::Chance(0.5f) ? Voice::Sound::Hm : Voice::Sound::Giggle)) a.Line("behind.hm");
         step = "looking over player's shoulder";
         return Status::Running;
       case Phase::Peek:

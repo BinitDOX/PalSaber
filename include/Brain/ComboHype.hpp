@@ -21,31 +21,17 @@ inline constexpr float kCountApart = 10.0f;
 
 inline bool WillCount(float chance, float sinceLast, float r) { return sinceLast >= kCountApart && r < chance; }
 
-inline std::string CountLine(int combo) {
+inline char const* CountLine(int combo) {
   switch (combo) {
-    case 50: return "fifty~!";
-    case 100: return "a hundred!!";
-    case 200: return "two hundred!!";
-    case 500: return "five hundred!? whoa!!";
-    default: return std::to_string(combo) + "!! so good!!";
+    case 50: return "combo.50";
+    case 100: return "combo.100";
+    case 200: return "combo.200";
+    case 500: return "combo.500";
+    default: return "combo.more";
   }
 }
 
 inline bool LongBreak(int broken, int mapNotes) { return broken >= std::clamp((int)(0.15f * (float)mapNotes), 80, 300); }
 inline constexpr float kShakeOffAfter = 1.3f;
-
-inline std::string WinceLine(int pick, std::string& last) {
-  static char const* const k[] = {"ahh-!!", "nooo-", "aah!"};
-  int i = (pick % 3 + 3) % 3;
-  if (last == k[i]) i = (i + 1) % 3;
-  return last = k[i];
-}
-inline std::string ShakeOffLine(int pick, std::string& last) {
-  static char const* const k[] = {"hm, it's okay~ go again!", "hehe, shake it off~ you've got this!",
-                                  "hm~ that's fine, keep going!", "hehe, okay okay~ again!"};
-  int i = (pick % 4 + 4) % 4;
-  if (last == k[i]) i = (i + 1) % 4;
-  return last = k[i];
-}
 
 }

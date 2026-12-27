@@ -61,7 +61,7 @@ class HolidayIntention : public Intention {
       if (midnight > 40 || midnight < 0.5) midnight = 0;
       midnightWall = WallNow() + midnight;
       a.Face(Expression::Surprised, 0.7f, 0.8f);
-      if (midnight > 5) a.Say(h->line);
+      if (midnight > 5) a.Line(h->line);
       return;
     }
     a.Face(h->tone == Tone::Shy ? Expression::Shy : Expression::Joy, 0.6f, 0.8f);
@@ -73,7 +73,7 @@ class HolidayIntention : public Intention {
     if (t > 0.5f && !said) {
       said = true;
       Holidays::Said(*h);
-      a.SayVoiced(h->line, h->line);
+      a.Line(h->line);
       switch (h->tone) {
         case Tone::Shy:
           a.Face(Expression::Shy, 0.8f, 2.8f);
@@ -116,13 +116,13 @@ class HolidayIntention : public Intention {
     int n = left > 2.4 ? -1 : left > 1.6 ? 3 : left > 0.8 ? 2 : left > 0 ? 1 : 0;
     if (n != counted) {
       counted = n;
-      if (n == 3) a.Say("3..."), Voice::Play(Voice::Sound::Countdown), a.Face(Expression::Joy, 0.8f, 3);
-      if (n == 2) a.Say("2...");
-      if (n == 1) a.Say("1...");
+      if (n == 3) a.Line("count.three"), Voice::Play(Voice::Sound::Countdown), a.Face(Expression::Joy, 0.8f, 3);
+      if (n == 2) a.Line("count.two");
+      if (n == 1) a.Line("count.one");
       if (n == 0) {
         said = true;
         Holidays::Said(*h);
-        a.SayVoiced("happy new year!!", "happy new year!!");
+        a.Line("holiday.midnight");
         a.Face(Expression::Joy, 1.0f, 4);
         if (stands && a.HasAnim("Cheer_Fist")) a.Once("Cheer_Fist", 0.2f);
       }

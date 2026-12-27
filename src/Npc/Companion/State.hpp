@@ -315,7 +315,6 @@ struct CompanionState : public Actor, public SaberPlayDriver::Walker {
   float recentMisses = 0;
   int milestone = 0;
   float comboCountAgo = 99, comboShakeIn = -1;
-  std::string comboWince, comboShake;
   float cheerCooldown = 0, busyFor = 0;
   bool busyMissed = false;
   float reactCooldown = 0;
@@ -507,8 +506,7 @@ struct CompanionState : public Actor, public SaberPlayDriver::Walker {
   void Lips(float open, int vowel) override { face.Lips(open, vowel); }
   V3 MenuScreens() const override { return v3(0, 1.4f, 3.0f); }
   void Say(std::string const& what) override;
-  void SayVoiced(std::string const& what, std::string const& soundFrom) override;
-  void SayWithSound(std::string const& what, int sound) override;
+  void SayLine(Lines::Said const& line) override;
   void AnimSpeed(float speed) override;
   void CloseEyes(float seconds) override { eyesShut = seconds; }
   void WalkTo(V3 pos, float yawDeg) override;
@@ -656,7 +654,7 @@ struct CompanionState : public Actor, public SaberPlayDriver::Walker {
   float trickCheer = -1, trickCheerFade = 0;
   bool trickCheerRight = false, trickThumb = false;
 
-  void Cheer(float strength, Voice::Moment words = Voice::Moment::None, std::string const* say = nullptr);
+  void Cheer(float strength, Voice::Moment words = Voice::Moment::None, int count = 0);
   bool MayHype() const;
   void CountCombo(int combo, bool test = false);
   void ComboBroke(int broken, bool test = false);

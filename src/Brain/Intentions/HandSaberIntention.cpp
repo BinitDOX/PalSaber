@@ -83,10 +83,10 @@ class HandSaber : public Intention {
       if (offered && still && a.HasAnim("Idle_Happy_Loop")) a.Loop("Idle_Happy_Loop", 0.3f), happy = true;
       a.Feel().On(Feel::GotASaber, {});
       if (p.kind == Pending::Kind::Caught) {
-        if (!shown) a.Say(Rng::Chance(0.5f) ? "my turn!" : "thanks~ let's play!");
+        if (!shown) a.Line("saber.caught");
         step = "caught: playing";
       } else {
-        if (!shown) a.Say(p.inPause ? "okay, hand it over!" : Rng::Chance(0.5f) ? "yay, next song!" : "okay, I'll play!");
+        if (!shown) a.Line(p.inPause ? "saber.yes.paused" : "saber.yes");
         Drv::OfferHand(p.playerHand, p.inPause);
         if (!p.inPause && a.Now().context == GameContext::Menu) {
           if (a.Now().posture != Posture::Standing || a.Moving() || FloorSit::Active() || ToYou::Off(a)) rising = true, ((void)0);
@@ -103,7 +103,7 @@ class HandSaber : public Intention {
       char const* real = p.never ? NeverLine(p.never) : why;
       int inARow = !real && tired != Tired::Answer::TooTired && p.decision < 0 ? Tired::Refused(p.kind == Pending::Kind::Caught ? "caught saber" : "saber") : 0;
       if (!shown) {
-        a.Say(real ? real : inARow >= 2 ? Tired::StillNoLine() : Rng::Chance(0.5f) ? "nope, you play!" : "mou... not now");
+        a.Line(inARow >= 2 ? "tired.still" : real ? real : "saber.no");
         a.SayNo(real || pick >= 0.65f ? NoGesture::Mood::Sorry : NoGesture::Mood::Playful);
       }
       step = p.kind == Pending::Kind::Caught ? "returning it at once" : "declined";
@@ -130,7 +130,7 @@ class HandSaber : public Intention {
       riseFor += dt;
       if (!OnHerFeet(a, dt)) {
         if (riseFor < kUpWithin) return Status::Running;
-        a.Say("keep it till the song starts~");
+        a.Line("saber.keep");
         return Status::Done;
       }
       rising = false;
@@ -141,7 +141,7 @@ class HandSaber : public Intention {
       if (a.Now().context != GameContext::Menu) return Status::Done;
       if (!TakeInMenu()) {
         if (takeFor > 0) return Status::Running;
-        a.Say("keep it till the song starts~");
+        a.Line("saber.keep");
         NextSongHint::Ask(a.Now().songEndCount);
         return Status::Done;
       }
@@ -242,7 +242,7 @@ class HandSaber : public Intention {
     HandOver::SetInHerHand(-1);
     HandOver::SetPauseTake(-1);
     if (Drv::PeekOffer().kind == Drv::OfferKind::Hand) Drv::TakeOffer();
-    a.Say(Rng::Chance(0.5f) ? "oh, okay~" : "you play then!");
+    a.Line("saber.tookback");
     pauseStep = PauseStep::None;
     return true;
   }
@@ -363,14 +363,14 @@ class HandSaber : public Intention {
       HandOver::SetInHerHand(-1);
       if (Drv::PeekOffer().kind == Drv::OfferKind::Hand) Drv::TakeOffer();
       a.Face(Expression::Joy, 0.5f, 1.5f);
-      a.Say(Rng::Chance(0.5f) ? "oh, okay~" : "you play then!");
+      a.Line("saber.tookback");
       return Status::Done;
     }
     if (t > kHoldAtMost) {
       HandOver::SetInHerHand(-1);
       if (Drv::PeekOffer().kind == Drv::OfferKind::Hand) Drv::TakeOffer();
       MenuHandles::GiveBack(hand);
-      a.Say("here, give it to me when you've picked one~");
+      a.Line("saber.pickfirst");
       return Status::Done;
     }
     MenuHandles::HoldFor(hand, 2);
@@ -407,7 +407,7 @@ class HandSaber : public Intention {
     auto& w = a.Now();
     if (p.kind == Pending::Kind::Caught) {
       auto s = Song::Current();
-      if (s.length - s.time < kMinTimeLeftToJoin) return why = "it's almost over~ you finish it!", false;
+      if (s.length - s.time < kMinTimeLeftToJoin) return why = "saber.no.nearlyover", false;
       if (SongShow::asked) return true;
       if (Drv::PeekOffer().kind == Drv::OfferKind::Hand) return true;
     }
@@ -436,10 +436,10 @@ class HandSaber : public Intention {
   char const* why = nullptr;
   static char const* NeverLine(char const* never) {
     std::string_view n = never;
-    if (n.find("score upload") != std::string_view::npos) return "I can't~ \"No score upload if they helped\" is off!";
-    if (n.find("campaign") != std::string_view::npos) return "not in a campaign mission, sorry~";
-    if (n.find("TriickSaber") != std::string_view::npos) return "your TriickSaber won't share its sabers~";
-    return "sorry, I can't...";
+    if (n.find("score upload") != std::string_view::npos) return "saber.never.scores";
+    if (n.find("campaign") != std::string_view::npos) return "saber.never.campaign";
+    if (n.find("TriickSaber") != std::string_view::npos) return "saber.never.triicksaber";
+    return "saber.never";
   }
   bool rolled = false;
   float t = 0;
